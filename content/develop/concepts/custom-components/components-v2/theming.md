@@ -135,7 +135,7 @@ The rest of the CSS Custom Properties are directly mapped to theme configuration
 
 ### Basic themed component
 
-Here's a simple component that uses Streamlit's theming. Instead of using pixels for spacing, the component uses rem values. This ensures that the component will adjust to different font sizes. The font family and size are set on the parent container so they can be inherited by other elements. Execeptions like headers are styled in later lines. In genral, set colors, borders, border radii, and fonts from CSS Custom Properties.
+Here's a simple component that uses Streamlit's theming. Instead of using pixels for spacing, the component uses rem values. This ensures that the component will adjust to different font sizes. The font family and size are set on the parent container so they can be inherited by other elements. Exceptions like headers are styled in later lines. In general, set colors, borders, border radii, and fonts from CSS Custom Properties.
 
 ```python
 import streamlit as st
