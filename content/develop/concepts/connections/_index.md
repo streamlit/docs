@@ -21,7 +21,7 @@ Connect your app to remote data or a third-party API.
 
 <h5>Secrets managements</h5>
 
-Set up your development environement and design your app to handle secrets securely.
+Set up your development environment and design your app to handle secrets securely.
 
 </RefCard>
 

@@ -312,7 +312,7 @@ def show_daily_sales(data):
        )
    ```
 
-   Your random data is for 2023, so set the minimun and maximum dates to match. Use a key for the widget because elements outside the fragment will need this date value. When working with a fragment, it's best to use Session State to pass information in and out of the fragment.
+   Your random data is for 2023, so set the minimum and maximum dates to match. Use a key for the widget because elements outside the fragment will need this date value. When working with a fragment, it's best to use Session State to pass information in and out of the fragment.
 
 1. Initialize `"previous_date"` in Session State to compare each date selection.
 

@@ -115,4 +115,4 @@ The JavaScript code reads `data.checked` to initialize the checkbox state on the
 checkbox.checked = data?.checked ?? false;
 ```
 
-This is a common pattern for initializing component state: `default` initializes the state in Python and `data` is used to intialize the state on the frontend. Some components might not have more than one initial state, in which case you can use the `default` parameter alone.
+This is a common pattern for initializing component state: `default` initializes the state in Python and `data` is used to initialize the state on the frontend. Some components might not have more than one initial state, in which case you can use the `default` parameter alone.

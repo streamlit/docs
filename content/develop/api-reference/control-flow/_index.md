@@ -73,7 +73,7 @@ st.stop()
 
 ## Group multiple widgets
 
-By default, Streamlit reruns your script everytime a user interacts with your app.
+By default, Streamlit reruns your script every time a user interacts with your app.
 However, sometimes it's a better user experience to wait until a group of related
 widgets is filled before actually rerunning the script. That's what `st.form` is for!
 
