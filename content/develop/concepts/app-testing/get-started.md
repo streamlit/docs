@@ -237,7 +237,7 @@ assert at.button("cancel").label == "Back"
 
 #### Retrieve containers
 
-You can also narrow down your sequences of elements by retrieving specific containers. Each retrieved container has the same attributes as `AppTest`. For example, `at.sidebar.checkbox` returns a sequence of all checkboxes in the sidebar. `at.main.selectbox` returns the sequence of all selectboxes in the main body of the app (not in the sidebar).
+You can also narrow down your sequences of elements by retrieving specific containers. Each retrieved container has the same attributes as `AppTest`. For example, `at.sidebar.checkbox` returns a sequence of all checkboxes in the sidebar. `at.main.selectbox` returns the sequence of all selectboxes in the main body of the app (not in the sidebar). Similarly, `at.bottom` returns the elements in `st.bottom`, including a top-level `st.chat_input`.
 
 Keyed containers, like forms and expanders, can be retrieved by key in the same way as widgets. For example, `at.form(key="signup").text_input` returns the sequence of all text inputs in the form with the key `"signup"`.
 
