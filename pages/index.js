@@ -199,6 +199,19 @@ export default function Home({ window, menu }) {
             <TileContainer>
               <RefCard
                 size="third"
+                href="/develop/api-reference/layout/st.columns?utm_source=streamlit"
+              >
+                <i className="material-icons-sharp">view_column</i>
+                <h4>Dividers in layouts</h4>
+                <p>
+                  Set <code>divider=True</code> on <code>st.columns</code> to
+                  draw a line between columns, and use the <code>gap</code>{" "}
+                  parameter of <code>st.divider</code> to control the space
+                  around a rule.
+                </p>
+              </RefCard>
+              <RefCard
+                size="third"
                 href="/develop/api-reference/layout/st.grid?utm_source=streamlit"
               >
                 <i className="material-icons-sharp">grid_view</i>
@@ -253,18 +266,6 @@ export default function Home({ window, menu }) {
                   <code>st.echarts_chart</code> renders Apache ECharts options
                   with Streamlit theming. Pass a dict, a JSON string, or a{" "}
                   <code>pyecharts</code> chart.
-                </p>
-              </RefCard>
-              <RefCard
-                size="third"
-                href="/develop/concepts/design/multithreading?utm_source=streamlit"
-              >
-                <i className="material-icons-sharp">sync</i>
-                <h4>Async app code</h4>
-                <p>
-                  Use <code>async</code>/<code>await</code> and popular async
-                  libraries directly in your Streamlit apps. The caching
-                  decorators work with <code>async def</code> functions too.
                 </p>
               </RefCard>
             </TileContainer>
