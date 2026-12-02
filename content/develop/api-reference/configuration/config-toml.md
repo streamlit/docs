@@ -43,9 +43,9 @@ streamlit config show
 ```toml
 [global]
 
-# By default, Streamlit logs a warning when a user sets both a widget
-# default value in the function defining the widget and a widget value via
-# the widget's key in `st.session_state`.
+# By default, Streamlit logs a warning when a widget has a default value
+# and the script body also sets its value through `st.session_state`.
+# Values set in widget callbacks don't trigger this warning.
 #
 # If you'd like to turn off this warning, set this to True.
 #
@@ -471,6 +471,39 @@ enableXsrfProtection = true
 # Default: "lax"
 xsrfCookieSameSite = "lax"
 
+# Whether to add the `Partitioned` attribute to the cookie Streamlit
+# uses for Cross-Site Request Forgery (XSRF) protection. Enable this when
+# your app is embedded in an iframe on a different site and
+# `st.file_uploader` fails because the browser blocks third-party
+# cookies.
+#
+# The attribute opts the cookie into partitioned storage (CHIPS, Cookies
+# Having Independent Partitioned State), so the browser keeps a separate
+# copy of the cookie for each top-level site that embeds your app. This
+# only has an effect when XSRF protection is enabled (via
+# `server.enableXsrfProtection` or an `[auth]` section in your
+# secrets). It does not affect authentication cookies.
+#
+# This option requires `server.xsrfCookieSameSite` to be "none",
+# because the browser never sends a Lax or Strict cookie in a cross-site
+# context. Browsers also require partitioned cookies to be `Secure`,
+# so Streamlit sets `Secure` automatically and your app must be served
+# over HTTPS (either directly or via a TLS-terminating proxy).
+#
+# Notes:
+# - Browsers store a partitioned cookie separately from an existing
+# unpartitioned cookie with the same name. A browser that still holds
+# the old cookie may send both until its session ends. Both normally
+# carry the same token, but in rare cases requests can be rejected.
+# - Safari 18.5 through 26.1 (including iOS) do not support
+# `Partitioned` cookies, and Safari 18.5 is reported to reject
+# cookies that carry the attribute, so uploads can fail in those
+# versions while this option is on. Support returns in Safari 26.2.
+# Leave this option off if you need to support those versions.
+#
+# Default: false
+xsrfCookiePartitioned = false
+
 # Max size, in megabytes, for files uploaded with the file_uploader.
 #
 # Default: 200
@@ -593,6 +626,37 @@ agentMaxSessions = 100
 #
 # Default: 100
 agentPreviewRows = 100
+
+# HTTP headers to embed in st.user.
+#
+# Configures HTTP headers whose values, on websocket connect, will be saved in
+# st.user. Each key is the header name to map, and each value is the key in
+# st.user to save the value under. If the configured header occurs multiple times
+# in the request, the first value will be used. Multiple headers may not point to
+# the same user key, and an error will be thrown on initialization if this is
+# done.
+#
+# Streamlit also maps these headers into st.user for agent API sessions,
+# on both `/_stcore/agent/interact` (HTTP) and `/_stcore/agent/mcp`
+# (MCP). See `server.enableAgentApi`.
+#
+# Warning: Streamlit trusts these header values as they arrive. Run
+# Streamlit behind a proxy that sets the configured headers and strips
+# copies the client sent, on WebSocket connections and on requests to
+# `/_stcore/agent/`. A client that can send the headers itself, for
+# example by reaching Streamlit directly, can claim any identity.
+#
+# If configured using an environment variable or CLI option, it should be a
+# single JSON-formatted dict of string-to-string.
+#
+# Example: trustedUserHeaders = { "X-Forwarded-Email" = "email" } in
+# config.toml (or {"X-Forwarded-Email": "email"} as JSON) maps the
+# X-Forwarded-Email header to st.user.email.
+#
+# Note: This is an experimental API subject to change.
+#
+# Default: {}
+trustedUserHeaders = {}
 
 # Server certificate file for connecting via HTTPS.
 # Must be set at the same time as "server.sslKeyFile".
