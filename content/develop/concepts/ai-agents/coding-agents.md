@@ -25,7 +25,7 @@ If you use Snowflake CoCo, you don't need to run the command: CoCo includes the 
 
 - **When your agent runs the command.** An agent's shell isn't an interactive terminal, so it needs `streamlit skills --yes` to skip the confirmation prompt.
 - **On Windows.** Creating links in your project requires Developer Mode. Without it, the command installs the skills globally instead.
-- **For every project.** To install the skills once for every project on your machine, use `streamlit skills --global`.
+- **For every project.** To install the skills once for every project on your machine, use `streamlit skills --global`. Streamlit updates this global install when you start an app with `streamlit run`, so you don't need to rerun the command after you upgrade.
 
 For all options, see [`streamlit skills`](/develop/api-reference/cli/skills).
 

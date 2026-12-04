@@ -28,7 +28,7 @@ streamlit skills [OPTIONS]
 
 By default, `streamlit skills` runs in **project mode**: it creates symlinks from `.agents/skills/` and `.claude/skills/` to the bundled skills in your Streamlit installation. Skills stay in sync automatically when Streamlit is upgraded.
 
-With `--global`, it installs a meta skill to the user directory that is available across all projects.
+With `--global`, it installs a meta skill to the user directory that is available across all projects. Streamlit keeps this global install up to date: when you start an app with `streamlit run` or `streamlit hello`, it replaces outdated copies of the meta skill in your home-level agent skills directories. It skips this update when `server.headless` is on, such as in deployments and CI.
 
 ### Examples
 
