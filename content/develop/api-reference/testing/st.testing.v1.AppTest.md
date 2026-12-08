@@ -37,6 +37,8 @@ Note that you can also retrieve elements within a specific container in the same
 
 <Autofunction function="AppTest.audio_input" />
 
+<Autofunction function="AppTest.bottom" />
+
 <Autofunction function="AppTest.button" is_property />
 
 <Autofunction function="AppTest.button_group" />
@@ -70,6 +72,8 @@ Note that you can also retrieve elements within a specific container in the same
 <Autofunction function="AppTest.divider" />
 
 <Autofunction function="AppTest.download_button" />
+
+<Autofunction function="AppTest.echarts_chart" />
 
 <Autofunction function="AppTest.error" />
 
