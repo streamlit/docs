@@ -70,3 +70,5 @@ st.write_stream(my_llm_stream)
 
 </RefCard>
 </TileContainer>
+
+For document question answering, see how to [stream an answer with source citations](/develop/tutorials/llms/stream-cited-answers).

@@ -655,6 +655,8 @@ site_menu:
     url: /develop/tutorials/chat-and-llm-apps/build-conversational-apps
   - category: Develop / Tutorials / Chat and LLM apps / Build an LLM app using LangChain
     url: /develop/tutorials/chat-and-llm-apps/llm-quickstart
+  - category: Develop / Tutorials / Chat and LLM apps / Stream an answer with source citations
+    url: /develop/tutorials/llms/stream-cited-answers
   - category: Develop / Tutorials / Chat and LLM apps / Get chat response feedback
     url: /develop/tutorials/chat-and-llm-apps/chat-response-feedback
   - category: Develop / Tutorials / Chat and LLM apps / Validate and edit chat responses
