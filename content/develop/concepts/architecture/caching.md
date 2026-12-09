@@ -320,6 +320,12 @@ You can also set `ttl` values using `timedelta`, e.g., `ttl=datetime.timedelta(h
 
 </Tip>
 
+<Note>
+
+Expired entries are evicted lazily rather than by a background thread. After `ttl` elapses, an expired entry is treated as missing on read, and the cached object is removed from the cache on a subsequent write (or cache cleanup check). In addition, Python's memory allocator may retain freed memory in the process heap rather than returning it to the OS immediately. To keep memory usage bounded for large cached results, pair `ttl` with `max_entries`.
+
+</Note>
+
 **The `max_entries` parameter**
 
 `max_entries` sets the maximum number of entries in the cache. An upper bound on the number of cache entries is useful for limiting memory (problem 1), especially when caching large objects. The oldest entry will be removed when a new entry is added to a full cache. Here's an example:
