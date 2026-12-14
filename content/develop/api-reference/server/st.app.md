@@ -9,7 +9,14 @@ keywords: st.App, ASGI, Starlette, server, middleware, routes, lifecycle, config
 
 ## Share a Python service layer with REST and webhook routes
 
-To serve JSON API endpoints or `POST` webhooks alongside your Streamlit UI from the same Python business-logic module, register Starlette `Route` handlers (or mount a sub-app with `starlette.routing.Mount`) and launch the wrapper with `streamlit run asgi_app.py` (or `uvicorn asgi_app:app --port 8501`):
+Keep shared business logic in its own Python module so both `streamlit_app.py` and your custom Starlette routes can import it without importing the ASGI wrapper back into the Streamlit script. Launch the wrapper with `streamlit run asgi_app.py` (or `uvicorn asgi_app:app --port 8501`):
+
+```python
+# services.py
+def get_summary() -> dict[str, object]:
+    """Shared business logic imported by both streamlit_app.py and custom routes."""
+    return {"active_accounts": 128, "open_alerts": 3}
+```
 
 ```python
 # asgi_app.py
@@ -17,10 +24,7 @@ import streamlit as st
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-
-def get_summary() -> dict[str, object]:
-    """Shared business logic imported by both streamlit_app.py and custom routes."""
-    return {"active_accounts": 128, "open_alerts": 3}
+from services import get_summary
 
 
 async def summary_endpoint(request):

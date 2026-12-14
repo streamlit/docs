@@ -80,19 +80,29 @@ def load_deals() -> pd.DataFrame:
 
 
 @st.cache_data(ttl="15m")
-def load_funnel(quarter: str, regions: tuple[str, ...]) -> list[dict[str, object]]:
+def load_funnel(quarter: str, regions: tuple[str, ...]) -> pd.DataFrame:
     deals = load_deals()
     if quarter != "All":
         deals = deals[deals["quarter"] == quarter]
     if regions:
         deals = deals[deals["region"].isin(regions)]
     won = int(deals["deals"].sum())
-    return [
-        {"name": "Qualified leads", "value": max(won * 5, 1)},
-        {"name": "Demos completed", "value": max(won * 3, 1)},
-        {"name": "Proposals sent", "value": max(int(won * 1.7), 1)},
-        {"name": "Closed won", "value": won},
-    ]
+    return pd.DataFrame(
+        {
+            "stage": [
+                "Qualified leads",
+                "Demos completed",
+                "Proposals sent",
+                "Closed won",
+            ],
+            "count": [
+                max(won * 5, 1),
+                max(won * 3, 1),
+                max(int(won * 1.7), 1),
+                won,
+            ],
+        }
+    )
 
 
 def reset_filters() -> None:
@@ -114,10 +124,11 @@ with st.container(horizontal=True, vertical_alignment="center"):
         "Quarter",
         QUARTERS,
         default="All",
+        required=True,
         key="quarter",
         bind="query-params",
         label_visibility="collapsed",
-    ) or "All"
+    )
     regions = st.pills(
         "Regions",
         REGIONS,
@@ -178,17 +189,18 @@ with st.grid(4, gap="medium"):
 
 @st.fragment(parallel=True)
 def funnel_panel(selected_quarter: str, selected_regions: tuple[str, ...]) -> None:
-    funnel_data = load_funnel(selected_quarter, selected_regions)
+    funnel_df = load_funnel(selected_quarter, selected_regions)
     st.echarts_chart(
         {
             "tooltip": {"trigger": "item", "formatter": "{b}: {c}"},
+            "dataset": {"source": funnel_df},
             "series": [
                 {
                     "type": "funnel",
                     "left": "10%",
                     "width": "80%",
                     "sort": "descending",
-                    "data": funnel_data,
+                    "encode": {"itemName": "stage", "value": "count"},
                 }
             ],
         },
@@ -306,10 +318,11 @@ with st.container(horizontal=True, vertical_alignment="center"):
         "Quarter",
         QUARTERS,
         default="All",
+        required=True,
         key="quarter",
         bind="query-params",
         label_visibility="collapsed",
-    ) or "All"
+    )
     regions = st.pills(
         "Regions",
         REGIONS,
@@ -339,7 +352,7 @@ Put the clickable bar chart, sibling trend chart, and detail table inside one `@
 
 Wrap the pipeline funnel chart inside `@st.fragment(parallel=True)` and call it inside `with st.skeleton(height=300):` (matching the chart's `height=300`). The card frame and title appear immediately, the skeleton holds the exact chart height while data loads, and on cached reruns the chart updates in place without flashing the skeleton.
 
-Because funnel series don't read from `dataset`, pass their stage objects directly in `series[0]["data"]`.
+Passing the funnel DataFrame through `dataset.source` with `encode: {"itemName": "stage", "value": "count"}` keeps Apache Arrow transfer, the chart toolbar's **Show data** table, and Agent API table reporting enabled.
 
 ### Step 5: Run and share a filtered view
 

@@ -38,7 +38,9 @@ def kpi_section(region: str) -> None:
     st.metric("Revenue", f"${df['revenue'].iloc[0]:,.0f}", border=True)
 
 
-region = st.segmented_control("Region", ["Americas", "EMEA", "APAC"], default="Americas") or "Americas"
+region = st.segmented_control(
+    "Region", ["Americas", "EMEA", "APAC"], default="Americas", required=True
+)
 with st.skeleton(height=110):
     kpi_section(region)
 ```

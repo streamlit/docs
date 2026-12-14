@@ -170,12 +170,20 @@ def record_decisions(
 
 
 init_db(DB_PATH)
+EMPTY_SELECTION = {"selection": {"rows": [], "columns": [], "cells": []}}
 
 # In production with st.login configured, gate access with:
 # if not st.user.is_logged_in:
 #     st.button("Log in to review", on_click=st.login)
 #     st.stop()
 reviewer_email = st.user.get("email") or "reviewer@example.com"
+
+
+def bulk_decide(expense_ids: list[str], status: str, comment: str) -> None:
+    record_decisions(DB_PATH, expense_ids, status, comment, reviewer_email)
+    # Assign an empty selection in a callback so the browser clears row checkboxes
+    st.session_state["queue_table"] = EMPTY_SELECTION
+    st.toast(f"{status} {len(expense_ids)} expense(s).")
 
 
 @st.dialog("Inspect expense", position="right", width="medium")
@@ -211,7 +219,7 @@ def inspect_expense(row: pd.Series) -> None:
                 comment.strip() or "Approved after inspection",
                 reviewer_email,
             )
-            st.session_state.pop("queue_table", None)
+            st.session_state["queue_table"] = EMPTY_SELECTION
             st.toast(f"Approved {row['expense_id']}.")
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
@@ -225,7 +233,7 @@ def inspect_expense(row: pd.Series) -> None:
                     comment.strip(),
                     reviewer_email,
                 )
-                st.session_state.pop("queue_table", None)
+                st.session_state["queue_table"] = EMPTY_SELECTION
                 st.toast(f"Rejected {row['expense_id']}.")
                 st.rerun()
 
@@ -288,39 +296,23 @@ def review_queue() -> None:
 
         with action_bar:
             st.caption(f"{len(filtered)} pending · {len(selected)} selected")
-            if st.button(
+            st.button(
                 "Approve selected",
                 type="primary",
                 icon=":material/done_all:",
                 disabled=selected.empty,
                 key="approve_selected",
-            ):
-                record_decisions(
-                    DB_PATH,
-                    selected["expense_id"].tolist(),
-                    "Approved",
-                    "Bulk approved",
-                    reviewer_email,
-                )
-                st.session_state.pop("queue_table", None)
-                st.toast(f"Approved {len(selected)} expense(s).")
-                st.rerun(scope="fragment")
-            if st.button(
+                on_click=bulk_decide,
+                args=(selected["expense_id"].tolist(), "Approved", "Bulk approved"),
+            )
+            st.button(
                 "Reject selected",
                 icon=":material/block:",
                 disabled=selected.empty,
                 key="reject_selected",
-            ):
-                record_decisions(
-                    DB_PATH,
-                    selected["expense_id"].tolist(),
-                    "Rejected",
-                    "Bulk rejected",
-                    reviewer_email,
-                )
-                st.session_state.pop("queue_table", None)
-                st.toast(f"Rejected {len(selected)} expense(s).")
-                st.rerun(scope="fragment")
+                on_click=bulk_decide,
+                args=(selected["expense_id"].tolist(), "Rejected", "Bulk rejected"),
+            )
 
         if click := st.session_state.inspect_click:
             inspect_expense(filtered.iloc[click.row])
@@ -418,7 +410,7 @@ def inspect_expense(row: pd.Series) -> None:
                 comment.strip() or "Approved after inspection",
                 reviewer_email,
             )
-            st.session_state.pop("queue_table", None)
+            st.session_state["queue_table"] = EMPTY_SELECTION
             st.toast(f"Approved {row['expense_id']}.")
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
@@ -432,7 +424,7 @@ def inspect_expense(row: pd.Series) -> None:
                     comment.strip(),
                     reviewer_email,
                 )
-                st.session_state.pop("queue_table", None)
+                st.session_state["queue_table"] = EMPTY_SELECTION
                 st.toast(f"Rejected {row['expense_id']}.")
                 st.rerun()
 ```
@@ -466,7 +458,7 @@ def test_bulk_approve_writes_audit_record(tmp_path, monkeypatch):
     db_file = tmp_path / "test_approvals.db"
     monkeypatch.setenv("APPROVAL_DB_PATH", str(db_file))
 
-    at = AppTest.from_file("app.py")
+    at = AppTest.from_file("app.py", default_timeout=10)
     at.user = {"is_logged_in": True, "email": "approver@example.com"}
     at.run()
     assert not at.exception

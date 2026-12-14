@@ -18,7 +18,7 @@ Out of the box, Streamlit's app shell and native commands provide:
 - **Landmarks and bypass blocks:** A `<main>` landmark, a named page-navigation (`<nav>`) landmark when multipage navigation is shown, and a "**Skip to main content**" link for keyboard users.
 - **Keyboard operation and focus management:** Most native widgets — including `st.date_input`, `st.time_input`, `st.multiselect`, and top navigation — are keyboard-operable, with visible focus indicators and focus containment inside open [`st.dialog`](/develop/api-reference/execution-flow/st.dialog) modals and side drawers.
 - **Default AA text contrast:** Streamlit's default light and dark themes meet WCAG AA contrast (at least 4.5:1) for body text, secondary/muted UI text, links, and white labels on primary buttons when you keep the default colors.
-- **Target sizing and reduced motion:** Main-menu triggers, sidebar controls, and element toolbar actions meet the 24×24 CSS px minimum target size, and animations across modals, tabs, skeletons, and shimmer indicators respect `prefers-reduced-motion`.
+- **Target sizing and reduced motion:** Main-menu triggers, sidebar expand/collapse controls, and element toolbar actions meet the 24×24 CSS px minimum target size (at the default 16px root font size), and animations across modals, tabs, skeletons, and shimmer indicators respect `prefers-reduced-motion`.
 
 <Tip>
 
@@ -58,8 +58,8 @@ query = st.text_input(
 )
 filtered = (
     revenue[
-        revenue["quarter"].str.contains(query, case=False)
-        | revenue["status"].str.contains(query, case=False)
+        revenue["quarter"].str.contains(query, case=False, regex=False)
+        | revenue["status"].str.contains(query, case=False, regex=False)
     ]
     if query
     else revenue

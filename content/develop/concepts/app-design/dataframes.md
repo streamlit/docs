@@ -366,7 +366,7 @@ To keep large tables responsive, `st.dataframe` can load rows lazily. With lazy 
 - In-memory pandas and Polars dataframes and `pyarrow.Table` objects with more than 150,000 rows.
 - Polars `LazyFrame` objects with more than 10,000 rows.
 
-Streamlit doesn't automatically use lazy loading for `pandas.Styler` objects, dataframes with multi-level column headers, or dataframes with selections enabled through `on_select`. Unevaluated data objects other than a Polars `LazyFrame`, such as Snowpark, PySpark, and Dask dataframes, don't support lazy loading, so Streamlit shows only their first 10,000 rows. When rows are loaded lazily, Streamlit sorts the data on the server, and search and CSV download are disabled.
+Streamlit doesn't automatically use lazy loading for `pandas.Styler` objects, dataframes with multi-level column headers, or dataframes with selections enabled through `on_select`. Unevaluated data objects other than a Polars `LazyFrame`, such as Snowpark, PySpark, and Dask dataframes, don't support lazy loading, so Streamlit shows only their first 10,000 rows. When rows are loaded lazily, Streamlit sorts the data on the server, and search, CSV download, and column statistics are disabled.
 
 To send in-memory data to the browser all at once, set `lazy=False`. For unevaluated data objects, including a Polars `LazyFrame`, `lazy=False` shows only the first 10,000 rows. To use lazy loading for smaller datasets, set `lazy=True`. Data with 1,000 rows or fewer is still sent all at once. For more information, see the `lazy` parameter of [`st.dataframe`](/develop/api-reference/data/st.dataframe). `st.data_editor` doesn't support lazy loading.
 

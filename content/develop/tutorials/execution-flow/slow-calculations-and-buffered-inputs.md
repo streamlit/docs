@@ -36,7 +36,7 @@ In this tutorial, you'll build a marketing media-mix budget allocator that combi
 You'll build an interactive media-mix simulator where planners:
 
 1. Drag six channel constraint sliders with **zero reruns** thanks to `on_change="ignore"`.
-2. Click **Optimize budget** to run the cached solver inside a layout-first `st.skeleton` slot while watching step-by-step progress in `st.status(type="step")` and `st.progress`.
+2. Click **Optimize budget** to run the cached solver while layout-first `st.skeleton` placeholders hold the metrics and chart slots and `st.status` + `st.progress` report progress.
 3. Compare **Scenario A** and **Scenario B** side by side inside independent `@st.fragment` blocks so each scenario reruns on its own.
 4. Refresh a named external benchmark fragment (`@st.fragment(key="benchmarks")`) using a targeted callback (`st.rerun("benchmarks")`) that fetches channel benchmarks concurrently with `async`/`await`.
 
@@ -63,7 +63,7 @@ BASE_ROAS = {
 }
 
 
-@st.cache_data(ttl="15m")
+@st.cache_data(ttl="15m", show_spinner=False)
 def optimize_budget(
     total_budget: int,
     caps: tuple[tuple[str, int], ...],
@@ -149,14 +149,21 @@ def render_scenario(scenario_id: str, default_budget: int) -> None:
         key=f"run_{scenario_id}",
     )
 
+    status_slot = st.container()
+    # Reserve metric and chart slots before the slow solver runs so skeletons cover
+    # them during uncached optimizations instead of leaving stale faded UI.
+    metrics_slot = st.skeleton(height=90)
+    chart_slot = st.skeleton(height=260)
+
     if run_clicked:
         st.session_state[state_key] = {"budget": int(budget), "caps": tuple(caps)}
-        with st.status(f"Optimizing Scenario {scenario_id}", type="step", expanded=True) as status:
-            progress = st.progress(0, text="Validating channel constraints...")
-            progress.progress(45, text="Solving constrained allocation...")
-            result = optimize_budget(int(budget), tuple(caps), _simulate_delay=True)
-            progress.progress(100, text="Allocation complete.")
-            status.update(label=f"Scenario {scenario_id} optimized", state="complete")
+        with status_slot:
+            with st.status(f"Optimizing Scenario {scenario_id}", expanded=True) as status:
+                progress = st.progress(0, text="Validating channel constraints...")
+                progress.progress(45, text="Solving constrained allocation...")
+                result = optimize_budget(int(budget), tuple(caps), _simulate_delay=True)
+                progress.progress(100, text="Allocation complete.")
+                status.update(label=f"Scenario {scenario_id} optimized", state="complete")
     else:
         committed = st.session_state[state_key]
         result = optimize_budget(committed["budget"], committed["caps"], _simulate_delay=False)
@@ -165,32 +172,31 @@ def render_scenario(scenario_id: str, default_budget: int) -> None:
     total_revenue = result["expected_revenue"].sum()
     blended_roas = total_revenue / max(total_spend, 1)
 
-    with st.container(horizontal=True):
+    with metrics_slot.container(horizontal=True):
         st.metric("Allocated spend", f"${total_spend:,.0f}", border=True)
         st.metric("Expected revenue", f"${total_revenue:,.0f}", border=True)
         st.metric("Blended ROAS", f"{blended_roas:.2f}x", border=True)
 
-    with st.skeleton(height=260):
-        st.echarts_chart(
-            {
-                "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
-                "dataset": {"source": result[["channel", "spend", "expected_revenue"]]},
-                "xAxis": {"type": "category"},
-                "yAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
-                "legend": {},
-                "series": [
-                    {"type": "bar", "name": "Spend", "encode": {"x": "channel", "y": "spend"}},
-                    {
-                        "type": "bar",
-                        "name": "Expected revenue",
-                        "encode": {"x": "channel", "y": "expected_revenue"},
-                    },
-                ],
-            },
-            height=260,
-            key=f"chart_{scenario_id}",
-            alt=f"Scenario {scenario_id} channel spend versus expected revenue",
-        )
+    chart_slot.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
+            "dataset": {"source": result[["channel", "spend", "expected_revenue"]]},
+            "xAxis": {"type": "category"},
+            "yAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
+            "legend": {},
+            "series": [
+                {"type": "bar", "name": "Spend", "encode": {"x": "channel", "y": "spend"}},
+                {
+                    "type": "bar",
+                    "name": "Expected revenue",
+                    "encode": {"x": "channel", "y": "expected_revenue"},
+                },
+            ],
+        },
+        height=260,
+        key=f"chart_{scenario_id}",
+        alt=f"Scenario {scenario_id} channel spend versus expected revenue",
+    )
 
 
 @st.fragment
@@ -214,6 +220,7 @@ def benchmark_panel() -> None:
             },
             hide_index=True,
             height=250,
+            key="benchmarks_table",
             alt="Industry ROAS benchmarks fetched concurrently across marketing channels",
         )
 
@@ -297,8 +304,8 @@ Clicking **Optimize Scenario B** reruns only `scenario_b()`, leaving Scenario A'
 
 Combine three loading primitives where each fits best:
 
-- **`st.skeleton(height=260)`:** Wraps the chart and reserves its exact pixel height so the page never jumps. On cached reruns, the chart updates in place without flashing a skeleton.
-- **`st.status(..., type="step")` and `st.progress`:** Shows live step progress when a user explicitly kicks off an uncached optimization.
+- **`st.skeleton(height=260)`:** Reserving `metrics_slot` and `chart_slot` *before* `optimize_budget` runs keeps the layout fixed and covers the slots with animated skeletons during slow uncached runs, while cached reruns update in place without flashing.
+- **`st.status` and `st.progress`:** Shows live progress inside a collapsible status block when a user explicitly kicks off an uncached optimization.
 - **`async def` + `@st.cache_data` + `st.rerun("benchmarks")`:** `@st.cache_data` supports `async def` functions natively (awaited via `asyncio.run(...)`), overlapping concurrent external API calls with `asyncio.gather`. Giving `benchmark_panel` a fragment `key="benchmarks"` lets the outside **Refresh benchmarks only** button call `st.rerun("benchmarks")` in its `on_click` callback to refresh just that panel without rerunning either scenario.
 
 ### Step 5: Run the app

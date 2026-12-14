@@ -31,7 +31,7 @@ lf = pl.DataFrame(
 st.dataframe(lf, lazy=True, hide_index=True, alt="Orders streamed lazily from Polars")
 ```
 
-When rows load lazily, Streamlit performs column sorting on the server, and client-side search, CSV download, `on_select`, and `pandas.Styler` are disabled.
+When rows load lazily, Streamlit performs column sorting on the server, and client-side search, CSV download, column statistics, `on_select`, and `pandas.Styler` are disabled.
 
 ## Option 2: `st.pagination` + SQL for 50M+ row warehouse tables
 

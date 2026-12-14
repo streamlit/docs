@@ -97,42 +97,40 @@ def build_product_chart(df: pd.DataFrame) -> dict[str, object]:
 
 
 def run_analyst_tools(
-    question: str, region: str, quarter: str
+    question: str, region: str, quarter: str, thinking_status
 ) -> tuple[list[dict[str, str]], str, dict[str, object] | None, str]:
-    """Execute the same cached query functions as the dashboard to answer a question."""
-    df = get_filtered_sales(region, quarter)
-    total_rev = df["revenue"].sum()
-    total_margin = df["margin"].sum()
-    margin_pct = (total_margin / total_rev * 100) if total_rev else 0.0
-    top_product = df.groupby("product")["revenue"].sum().idxmax()
-    top_product_rev = df.groupby("product")["revenue"].sum().max()
+    """Execute the same cached query functions as the dashboard while reporting live steps."""
+    steps: list[dict[str, str]] = []
 
-    steps = [
-        {
-            "label": "Read active dashboard filters",
-            "detail": f"Using `region={region}` and `quarter={quarter}` ({len(df)} matching rows).",
-        },
-        {
-            "label": "Query cached KPI aggregates",
-            "detail": (
-                f"Computed total revenue `${total_rev:,.0f}`, margin `${total_margin:,.0f}` "
-                f"(`{margin_pct:.1f}%`), and top product `{top_product}`."
-            ),
-        },
-    ]
+    with thinking_status.status("Read active dashboard filters", type="step"):
+        df = get_filtered_sales(region, quarter)
+        detail = f"Using `region={region}` and `quarter={quarter}` ({len(df)} matching rows)."
+        st.markdown(detail)
+        steps.append({"label": "Read active dashboard filters", "detail": detail})
+
+    with thinking_status.status("Query cached KPI aggregates", type="step"):
+        total_rev = df["revenue"].sum()
+        total_margin = df["margin"].sum()
+        margin_pct = (total_margin / total_rev * 100) if total_rev else 0.0
+        top_product = df.groupby("product")["revenue"].sum().idxmax()
+        top_product_rev = df.groupby("product")["revenue"].sum().max()
+        detail = (
+            f"Computed total revenue `${total_rev:,.0f}`, margin `${total_margin:,.0f}` "
+            f"(`{margin_pct:.1f}%`), and top product `{top_product}`."
+        )
+        st.markdown(detail)
+        steps.append({"label": "Query cached KPI aggregates", "detail": detail})
 
     lower_q = question.lower()
     chart = None
     chart_alt = ""
     if "product" in lower_q or "chart" in lower_q or "breakdown" in lower_q:
-        chart = build_product_chart(df)
-        chart_alt = f"Revenue breakdown by product for region={region}, quarter={quarter}"
-        steps.append(
-            {
-                "label": "Generate inline product chart",
-                "detail": "Built an ECharts bar breakdown from the filtered cached dataframe.",
-            }
-        )
+        with thinking_status.status("Generate inline product chart", type="step"):
+            chart = build_product_chart(df)
+            chart_alt = f"Revenue breakdown by product for region={region}, quarter={quarter}"
+            detail = "Built an ECharts bar breakdown from the filtered cached dataframe."
+            st.markdown(detail)
+            steps.append({"label": "Generate inline product chart", "detail": detail})
 
     answer = (
         f"For **Region: {region}** and **Quarter: {quarter}**, total revenue is "
@@ -156,58 +154,67 @@ st.session_state.setdefault("analyst_messages", [])
 def ai_analyst_drawer(region: str, quarter: str) -> None:
     st.caption(f"Context synced with dashboard · Region: **{region}** · Quarter: **{quarter}**")
 
-    for msg in st.session_state.analyst_messages:
-        with st.chat_message(msg["role"]):
-            if steps := msg.get("steps"):
-                with st.status(
-                    f"Completed {len(steps)} analysis steps",
-                    type="compact",
-                    state="complete",
-                ):
-                    for step in steps:
-                        with st.status(step["label"], type="step", state="complete"):
-                            st.markdown(step["detail"])
-            st.markdown(msg["content"])
-            if chart := msg.get("chart"):
-                st.echarts_chart(
-                    chart,
-                    height=220,
-                    alt=msg["chart_alt"],
-                    key=f"analyst_chart_{msg['id']}",
-                )
+    # Inside @st.dialog, st.chat_input renders inline, so render messages into a
+    # container above it so new turns appear above the input box.
+    messages_container = st.container(height=420)
+    with messages_container:
+        for msg in st.session_state.analyst_messages:
+            with st.chat_message(msg["role"]):
+                if steps := msg.get("steps"):
+                    with st.status(
+                        f"Completed {len(steps)} analysis steps",
+                        type="compact",
+                        state="complete",
+                    ):
+                        for step in steps:
+                            with st.status(step["label"], type="step", state="complete"):
+                                st.markdown(step["detail"])
+                st.markdown(msg["content"])
+                if chart := msg.get("chart"):
+                    st.echarts_chart(
+                        chart,
+                        height=220,
+                        alt=msg["chart_alt"],
+                        key=f"analyst_chart_{msg['id']}",
+                    )
 
     prompt = st.chat_input(
         "Ask about revenue, margin, or type 'product breakdown chart'",
+        submit_mode="stop",
         key="analyst_chat_input",
     )
     if prompt:
         st.session_state.analyst_messages.append(
             {"id": uuid.uuid4().hex, "role": "user", "content": prompt}
         )
-        with st.chat_message("user"):
-            st.markdown(prompt)
+        with messages_container:
+            with st.chat_message("user"):
+                st.markdown(prompt)
 
-        with st.chat_message("assistant"):
-            with st.status(":shimmer[Analyzing filtered data]", type="compact", expanded=True) as status:
-                steps, answer, chart, chart_alt = run_analyst_tools(prompt, region, quarter)
-                for step in steps:
-                    with st.status(step["label"], type="step", state="complete"):
-                        st.markdown(step["detail"])
-                status.update(
+            with st.chat_message("assistant"):
+                thinking = st.status(
+                    ":shimmer[Analyzing filtered data]",
+                    type="compact",
+                    expanded=True,
+                )
+                steps, answer, chart, chart_alt = run_analyst_tools(
+                    prompt, region, quarter, thinking
+                )
+                thinking.update(
                     label=f"Completed {len(steps)} analysis steps",
                     state="complete",
                     expanded=False,
                 )
 
-            streamed = st.write_stream(stream_text(answer))
-            msg_id = uuid.uuid4().hex
-            if chart:
-                st.echarts_chart(
-                    chart,
-                    height=220,
-                    alt=chart_alt,
-                    key=f"analyst_chart_{msg_id}",
-                )
+                streamed = st.write_stream(stream_text(answer), cursor=":primary[▍]")
+                msg_id = uuid.uuid4().hex
+                if chart:
+                    st.echarts_chart(
+                        chart,
+                        height=220,
+                        alt=chart_alt,
+                        key=f"analyst_chart_{msg_id}",
+                    )
 
         st.session_state.analyst_messages.append(
             {
@@ -235,18 +242,20 @@ with st.container(horizontal=True, vertical_alignment="center"):
         "Region",
         REGIONS,
         default="All",
+        required=True,
         key="dash_region",
         bind="query-params",
         label_visibility="collapsed",
-    ) or "All"
+    )
     quarter = st.segmented_control(
         "Quarter",
         QUARTERS,
         default="All",
+        required=True,
         key="dash_quarter",
         bind="query-params",
         label_visibility="collapsed",
-    ) or "All"
+    )
 
 filtered = get_filtered_sales(region, quarter)
 total_rev = filtered["revenue"].sum()
@@ -283,6 +292,7 @@ Define `load_sales_data()` with `@st.cache_data(ttl="15m")` and a shared `get_fi
 Decorate `ai_analyst_drawer(region, quarter)` with `@st.dialog("AI analyst", position="right", width="large")`:
 
 - Passing the active `region` and `quarter` directly into the drawer pre-seeds the analyst with the dashboard's current filters.
+- Because `st.chat_input` renders inline inside `@st.dialog` (rather than auto-pinning to the bottom of the main body), create a scrollable `messages_container = st.container(height=420)` above `st.chat_input(...)` and write both history and new turns inside `with messages_container:`.
 - Because `@st.dialog` behaves like an `@st.fragment`, sending messages in `st.chat_input` inside the drawer reruns only the drawer and keeps the underlying dashboard intact.
 - If you prefer an always-visible side panel instead of a modal drawer, store an `st.session_state.show_analyst` toggle and split the page into `main_col, analyst_col = st.columns([2, 1])` when toggled on.
 

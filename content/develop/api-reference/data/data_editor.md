@@ -30,12 +30,6 @@ items = pd.DataFrame(
     }
 )
 
-
-def inspect_row():
-    click = st.session_state.editor_inspect
-    st.toast(f"Inspecting {items.iloc[click.row]['sku']}")
-
-
 edited = st.data_editor(
     items,
     column_config={
@@ -59,7 +53,6 @@ edited = st.data_editor(
         "inspect": st.column_config.ButtonColumn(
             "",
             type="tertiary",
-            on_click=inspect_row,
             key="editor_inspect",
         ),
     },
@@ -67,6 +60,9 @@ edited = st.data_editor(
     key="validated_editor",
     alt="Editable pricing table with validation and inspect buttons",
 )
+
+if click := st.session_state.editor_inspect:
+    st.toast(f"Inspecting {edited.iloc[click.row]['sku']}")
 ```
 
 Client-side constraints give immediate feedback in the browser; always re-validate edited values in Python before writing to a database.

@@ -91,6 +91,7 @@ if not st.user.is_logged_in:
     st.stop()
 
 conn = st.connection("sql")
+EMPTY_SELECTION = {"selection": {"rows": [], "columns": [], "cells": []}}
 
 
 def record_decisions(item_ids: list[str], status: str, comment: str) -> None:
@@ -114,6 +115,13 @@ def record_decisions(item_ids: list[str], status: str, comment: str) -> None:
         session.commit()
 
 
+def bulk_decide(item_ids: list[str], status: str, comment: str) -> None:
+    record_decisions(item_ids, status, comment)
+    # Assign an empty selection in a callback so the browser clears row checkboxes
+    st.session_state["bulk_queue"] = EMPTY_SELECTION
+    st.toast(f"{status} {len(item_ids)} item(s).")
+
+
 @st.dialog("Review item", position="right")
 def inspect_item(row):
     st.subheader(f"{row['item_id']} — {row['account']}")
@@ -123,7 +131,7 @@ def inspect_item(row):
     with st.container(horizontal=True):
         if st.button("Approve", type="primary"):
             record_decisions([row["item_id"]], "Approved", comment or "Approved in drawer")
-            st.session_state.pop("bulk_queue", None)
+            st.session_state["bulk_queue"] = EMPTY_SELECTION
             st.toast(f"Approved {row['item_id']}.")
             st.rerun()
         if st.button("Reject"):
@@ -131,7 +139,7 @@ def inspect_item(row):
                 st.error("Add a comment before rejecting an item.")
             else:
                 record_decisions([row["item_id"]], "Rejected", comment.strip())
-                st.session_state.pop("bulk_queue", None)
+                st.session_state["bulk_queue"] = EMPTY_SELECTION
                 st.toast(f"Rejected {row['item_id']}.")
                 st.rerun()
 
@@ -160,16 +168,19 @@ event = st.dataframe(
 selected = queue.iloc[[i for i in event.selection.rows if i < len(queue)]]
 
 with st.container(horizontal=True):
-    if st.button("Approve selected", type="primary", disabled=selected.empty):
-        record_decisions(selected["item_id"].tolist(), "Approved", "Bulk approved")
-        st.session_state.pop("bulk_queue", None)
-        st.toast(f"Approved {len(selected)} item(s).")
-        st.rerun()
-    if st.button("Reject selected", disabled=selected.empty):
-        record_decisions(selected["item_id"].tolist(), "Rejected", "Bulk rejected")
-        st.session_state.pop("bulk_queue", None)
-        st.toast(f"Rejected {len(selected)} item(s).")
-        st.rerun()
+    st.button(
+        "Approve selected",
+        type="primary",
+        disabled=selected.empty,
+        on_click=bulk_decide,
+        args=(selected["item_id"].tolist(), "Approved", "Bulk approved"),
+    )
+    st.button(
+        "Reject selected",
+        disabled=selected.empty,
+        on_click=bulk_decide,
+        args=(selected["item_id"].tolist(), "Rejected", "Bulk rejected"),
+    )
 
 if click := st.session_state.inspect_click:
     inspect_item(queue.iloc[click.row])

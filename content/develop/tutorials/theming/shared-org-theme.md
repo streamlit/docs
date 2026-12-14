@@ -35,7 +35,7 @@ Store cross-app brand tokens — colors, typography, radii, and light/dark chart
 
 <Note>
 
-Inside `brand-theme.toml`, `[theme] base` must be `"light"` or `"dark"` (not another file or URL). Keep `[theme]`-only keys such as `base`, `fontFaces`, `baseFontSize`, and `showSidebarBorder` directly under `[theme]`, and place mode-specific colors under `[theme.light]` and `[theme.dark]`. Sequential and diverging chart palettes must contain **exactly 10 colors**.
+If a single-mode `brand-theme.toml` sets `[theme] base`, it must be `"light"` or `"dark"` (not another file or URL). When you define both `[theme.light]` and `[theme.dark]`, each variant starts from its matching built-in theme, so `[theme] base` can be omitted. Keep `[theme]`-only keys such as `fontFaces`, `baseFontSize`, and `showSidebarBorder` directly under `[theme]`, and place mode-specific colors under `[theme.light]` and `[theme.dark]`. Sequential and diverging chart palettes must contain **exactly 10 colors**.
 
 </Note>
 
@@ -45,14 +45,11 @@ Create `brand-theme.toml`:
 # brand-theme.toml — published once for the entire organization
 
 [theme]
-base = "light"
 baseRadius = "0.5rem"
-buttonRadius = "0.5rem"
 baseFontSize = 15
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-showSidebarBorder = true
 
 # Optional: self-hosted font files (requires [server] enableStaticServing = true in the app)
 # [[theme.fontFaces]]
@@ -132,6 +129,18 @@ chartSequentialColors = [
   "#93C5FD",
   "#BFDBFE",
   "#DBEAFE",
+]
+chartDivergingColors = [
+  "#7F1D1D",
+  "#B91C1C",
+  "#EF4444",
+  "#F87171",
+  "#FCA5A5",
+  "#93C5FD",
+  "#60A5FA",
+  "#3B82F6",
+  "#2563EB",
+  "#1D4ED8",
 ]
 ```
 

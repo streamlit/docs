@@ -65,10 +65,11 @@ region = st.segmented_control(
     "Filter region",
     ["All", "Americas", "EMEA", "APAC", "LATAM"],
     default="All",
+    required=True,
 )
 
 lf = build_lazy_orders()
-if region and region != "All":
+if region != "All":
     lf = lf.filter(pl.col("region") == region)
 
 st.dataframe(
@@ -85,8 +86,9 @@ st.dataframe(
 
 ### Tradeoffs to keep in mind with `lazy=True`
 
+- **Use `@st.cache_resource` for `LazyFrame` builders:** A Polars `LazyFrame` represents an unevaluated query plan rather than a serializable dataframe, so cache its constructor with `@st.cache_resource` instead of `@st.cache_data`.
 - **Server-side sorting works automatically:** Clicking a column header sorts on the server and streams the newly ordered viewport.
-- **Browser-side search, CSV download, `on_select`, and `pandas.Styler` are disabled:** Those features require all rows in the browser. Filter in Python/Polars (as shown above) or use `st.download_button` for targeted exports.
+- **Browser-side search, CSV download, column statistics, `on_select`, and `pandas.Styler` are disabled:** Those features require all rows in the browser. Filter in Python/Polars (as shown above) or use `st.download_button` for targeted exports.
 - **Warehouse tables need SQL pagination:** Unevaluated database dataframes other than Polars `LazyFrame` (such as Snowpark or PySpark) cap previews at 10,000 rows, so use Part B when browsing 50M+ row warehouse tables.
 
 ## Part B: Paginating a warehouse table with `st.pagination` and SQL
