@@ -16,9 +16,10 @@ To see a complete example, try the [workflow app demo](https://workflow-app-demo
 ## The building blocks
 
 - **Editable tables.** [`st.data_editor`](/develop/api-reference/data/st.data_editor) shows a dataframe that people can edit like a spreadsheet. Use [column configuration](/develop/api-reference/data/st.column_config) to choose which columns are editable, and to add dropdowns, checkboxes, and number or date pickers. With `num_rows="dynamic"`, people can add and delete rows.
+- **Bulk selections and row actions.** [`st.dataframe`](/develop/api-reference/data/st.dataframe) with `on_select="rerun"` and `selection_mode="multi-row"` lets reviewers select multiple rows for bulk approve or reject actions. Add [`st.column_config.ButtonColumn`](/develop/api-reference/data/st.column_config/st.column_config.buttoncolumn) to trigger one-off row actions without changing the table's selection state.
+- **Side drawers and confirmation.** Use [`@st.dialog(..., position="right")`](/develop/api-reference/execution-flow/st.dialog) as a full-height side drawer to inspect receipts, model reasoning, or customer history before approving or rejecting with a comment, or use a centered dialog to confirm destructive changes. Use [`st.toast`](/develop/api-reference/status/st.toast) for lightweight confirmation after saving, and on-page alerts like [`st.error`](/develop/api-reference/status/st.error) for errors the user must act on.
 - **Forms.** [`st.form`](/develop/api-reference/execution-flow/st.form) batches several inputs, so the app reruns only when people submit.
-- **Validation.** Check edits in Python before you write them, and show what's wrong with [`st.error`](/develop/api-reference/status/st.error). For faster feedback, [`st.text_input`](/develop/api-reference/widgets/st.text_input) also validates in the browser with its `validate` parameter, but browser-side checks don't replace checks in Python.
-- **Confirmation.** Use [`st.dialog`](/develop/api-reference/execution-flow/st.dialog) to confirm a change before it's saved, and [`st.toast`](/develop/api-reference/status/st.toast) to confirm it afterward.
+- **Validation.** Check edits in Python before you write them, and show what's wrong with [`st.error`](/develop/api-reference/status/st.error). For faster feedback, [`st.column_config`](/develop/api-reference/data/st.column_config) and widgets like [`st.text_input`](/develop/api-reference/widgets/st.text_input) also validate in the browser, but browser-side checks don't replace checks in Python.
 - **Writes.** Use [`st.connection`](/develop/api-reference/connections/st.connection) to write to Snowflake or any SQL database. Data access runs on the server, so credentials never reach the browser.
 - **Identity.** With [`st.login`](/develop/api-reference/user/st.login), [`st.user`](/develop/api-reference/user/st.user) tells you who approved what, so you can record it with each change.
 
@@ -75,6 +76,113 @@ if st.button("Save decisions", type="primary", disabled=decided.empty):
 ```
 
 The query leaves out payments that already have a decision, so saved rows drop out of the queue, and `st.rerun()` shows the shorter queue right away. The table is indexed by payment ID, so pending edits don't carry over to different rows. Requiring sign-in means every decision records who made it.
+
+## Example: bulk approval and detail drawer with audit trail
+
+For high-volume queues where reviewers either approve safe items in bulk or inspect outliers before deciding, combine `st.dataframe(..., on_select="rerun", selection_mode="multi-row")`, [`ButtonColumn`](/develop/api-reference/data/st.column_config/st.column_config.buttoncolumn), and [`@st.dialog(..., position="right")`](/develop/api-reference/execution-flow/st.dialog). Every decision writes to an append-only audit table stamped with `st.user.email` and a UTC timestamp:
+
+```python
+from datetime import datetime, timezone
+import streamlit as st
+from sqlalchemy import text
+
+if not st.user.is_logged_in:
+    st.button("Log in to review", on_click=st.login)
+    st.stop()
+
+conn = st.connection("sql")
+
+
+def record_decisions(item_ids: list[str], status: str, comment: str) -> None:
+    decided_at = datetime.now(timezone.utc).isoformat()
+    with conn.session as session:
+        for item_id in item_ids:
+            session.execute(
+                text(
+                    "INSERT INTO decisions_audit "
+                    "(item_id, status, comment, reviewer, decided_at) "
+                    "VALUES (:item_id, :status, :comment, :reviewer, :decided_at)"
+                ),
+                {
+                    "item_id": item_id,
+                    "status": status,
+                    "comment": comment,
+                    "reviewer": st.user.email,
+                    "decided_at": decided_at,
+                },
+            )
+        session.commit()
+
+
+@st.dialog("Review item", position="right")
+def inspect_item(row):
+    st.subheader(f"{row['item_id']} — {row['account']}")
+    st.metric("Amount", f"${row['amount']:,.2f}")
+    st.markdown(f"**Reasoning:** {row['reason']}")
+    comment = st.text_area("Reviewer comment", placeholder="Required for rejections")
+    with st.container(horizontal=True):
+        if st.button("Approve", type="primary"):
+            record_decisions([row["item_id"]], "Approved", comment or "Approved in drawer")
+            st.session_state.pop("bulk_queue", None)
+            st.toast(f"Approved {row['item_id']}.")
+            st.rerun()
+        if st.button("Reject"):
+            if not comment.strip():
+                st.error("Add a comment before rejecting an item.")
+            else:
+                record_decisions([row["item_id"]], "Rejected", comment.strip())
+                st.session_state.pop("bulk_queue", None)
+                st.toast(f"Rejected {row['item_id']}.")
+                st.rerun()
+
+
+queue = conn.query(
+    """
+    SELECT item_id, account, amount, reason FROM flagged_items
+    WHERE item_id NOT IN (SELECT item_id FROM decisions_audit)
+    """,
+    ttl=0,
+)
+display = queue.assign(inspect=":material/open_in_new: Inspect")
+
+event = st.dataframe(
+    display,
+    on_select="rerun",
+    selection_mode="multi-row",
+    column_config={
+        "amount": st.column_config.NumberColumn("Amount", format="$%.2f"),
+        "inspect": st.column_config.ButtonColumn("", type="tertiary", key="inspect_click"),
+    },
+    hide_index=True,
+    key="bulk_queue",
+    alt="Pending items awaiting approval",
+)
+selected = queue.iloc[[i for i in event.selection.rows if i < len(queue)]]
+
+with st.container(horizontal=True):
+    if st.button("Approve selected", type="primary", disabled=selected.empty):
+        record_decisions(selected["item_id"].tolist(), "Approved", "Bulk approved")
+        st.session_state.pop("bulk_queue", None)
+        st.toast(f"Approved {len(selected)} item(s).")
+        st.rerun()
+    if st.button("Reject selected", disabled=selected.empty):
+        record_decisions(selected["item_id"].tolist(), "Rejected", "Bulk rejected")
+        st.session_state.pop("bulk_queue", None)
+        st.toast(f"Rejected {len(selected)} item(s).")
+        st.rerun()
+
+if click := st.session_state.inspect_click:
+    inspect_item(queue.iloc[click.row])
+```
+
+## Client-side vs. server-side validation
+
+Combine fast browser-side constraints with authoritative Python checks before writing to your database:
+
+- **Client-side validation (`st.column_config`):** Configure `required=True`, `min_value`, `max_value`, `max_chars`, `validate` (regex), and `SelectboxColumn(options=...)` so reviewers get immediate feedback while typing in `st.data_editor` without triggering a rerun.
+- **Server-side validation (Python):** Before committing a transaction, enforce cross-row totals, finance floor checks, payout limits, and role-based permissions in Python and surface violations with [`st.error`](/develop/api-reference/status/st.error). Browser-side constraints improve UX, but they aren't a security boundary and don't run for programmatic callers or agents.
+
+For a complete, runnable step-by-step walkthrough with SQLite writeback and `AppTest` verification, see [Build an approval and bulk-review queue](/develop/tutorials/elements/dataframe-approval-queue). For database connection setup, see the [PostgreSQL](/develop/tutorials/databases/postgresql) and [Snowflake](/develop/tutorials/databases/snowflake) tutorials.
 
 ## Review what agents propose
 

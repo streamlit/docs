@@ -7,4 +7,40 @@ keywords: st.App, ASGI, Starlette, server, middleware, routes, lifecycle, config
 
 <Autofunction function="streamlit.App" />
 
+## Share a Python service layer with REST and webhook routes
+
+To serve JSON API endpoints or `POST` webhooks alongside your Streamlit UI from the same Python business-logic module, register Starlette `Route` handlers (or mount a sub-app with `starlette.routing.Mount`) and launch the wrapper with `streamlit run asgi_app.py` (or `uvicorn asgi_app:app --port 8501`):
+
+```python
+# asgi_app.py
+import streamlit as st
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+
+
+def get_summary() -> dict[str, object]:
+    """Shared business logic imported by both streamlit_app.py and custom routes."""
+    return {"active_accounts": 128, "open_alerts": 3}
+
+
+async def summary_endpoint(request):
+    return JSONResponse(get_summary())
+
+
+async def webhook_endpoint(request):
+    payload = await request.json()
+    return JSONResponse({"received": True, "event": payload.get("event")})
+
+
+app = st.App(
+    "streamlit_app.py",
+    routes=[
+        Route("/api/v1/summary", summary_endpoint, methods=["GET"]),
+        Route("/webhooks/events", webhook_endpoint, methods=["POST"]),
+    ],
+)
+```
+
+Avoid reserved Streamlit route prefixes (`/_stcore/`, `/media/`, `/component/`, `/static/`). If an existing FastAPI or Starlette service owns the root URL, use `App.lifespan()` as shown above to mount Streamlit at a subpath (for example `/dashboard`) and serve both UI and API from one process.
+
 <GitHubIssuesHint label="feature:st.App" name="st.App" />

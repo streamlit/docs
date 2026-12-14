@@ -45,4 +45,12 @@ Build a chat app with response validation. Let users correct or edit the respons
 
 </RefCard>
 
+<RefCard href="/develop/tutorials/chat-and-llm-apps/ai-analyst-dashboard-panel">
+
+<h5>Add an AI analyst to a KPI dashboard</h5>
+
+Open a context-aware AI analyst side drawer sharing the dashboard's active filters and cached queries.
+
+</RefCard>
+
 </TileContainer>
