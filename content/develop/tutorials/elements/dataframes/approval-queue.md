@@ -184,16 +184,14 @@ EMPTY_SELECTION = {"selection": {"rows": [], "columns": [], "cells": []}}
 reviewer_email = st.user.get("email") or "reviewer@example.com"
 
 
-def bulk_decide(expense_ids: list[str], status: str, comment: str) -> None:
+def apply_decisions(expense_ids: list[str], status: str, comment: str) -> None:
     saved = record_decisions(DB_PATH, expense_ids, status, comment, reviewer_email)
-    # Assign an empty selection in a callback so the browser clears row checkboxes
+    # Assign an empty selection so the browser clears row checkboxes
     st.session_state["queue_table"] = EMPTY_SELECTION
     # Defer UI notices out of fragment callbacks; render them inside review_queue()
     if saved:
-        st.session_state["_queue_notice"] = (
-            "toast",
-            f"{status} {len(expense_ids)} expense(s).",
-        )
+        label = expense_ids[0] if len(expense_ids) == 1 else f"{len(expense_ids)} expense(s)"
+        st.session_state["_queue_notice"] = ("toast", f"{status} {label}.")
     else:
         st.session_state["_queue_notice"] = (
             "warning",
@@ -227,43 +225,17 @@ def inspect_expense(row: pd.Series) -> None:
     )
     with st.container(horizontal=True):
         if st.button("Approve", type="primary", icon=":material/check:"):
-            saved = record_decisions(
-                DB_PATH,
+            apply_decisions(
                 [row["expense_id"]],
                 "Approved",
                 comment.strip() or "Approved after inspection",
-                reviewer_email,
-            )
-            st.session_state["queue_table"] = EMPTY_SELECTION
-            st.session_state["_queue_notice"] = (
-                ("toast", f"Approved {row['expense_id']}.")
-                if saved
-                else (
-                    "warning",
-                    f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
-                )
             )
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
             if not comment.strip():
                 st.error("Add a comment before rejecting an expense.")
             else:
-                saved = record_decisions(
-                    DB_PATH,
-                    [row["expense_id"]],
-                    "Rejected",
-                    comment.strip(),
-                    reviewer_email,
-                )
-                st.session_state["queue_table"] = EMPTY_SELECTION
-                st.session_state["_queue_notice"] = (
-                    ("toast", f"Rejected {row['expense_id']}.")
-                    if saved
-                    else (
-                        "warning",
-                        f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
-                    )
-                )
+                apply_decisions([row["expense_id"]], "Rejected", comment.strip())
                 st.rerun()
 
 
@@ -344,7 +316,7 @@ def review_queue() -> None:
                 icon=":material/done_all:",
                 disabled=selected.empty,
                 key="approve_selected",
-                on_click=bulk_decide,
+                on_click=apply_decisions,
                 args=(selected["expense_id"].tolist(), "Approved", "Bulk approved"),
             )
             st.button(
@@ -352,7 +324,7 @@ def review_queue() -> None:
                 icon=":material/block:",
                 disabled=selected.empty,
                 key="reject_selected",
-                on_click=bulk_decide,
+                on_click=apply_decisions,
                 args=(selected["expense_id"].tolist(), "Rejected", "Bulk rejected"),
             )
 
@@ -445,43 +417,17 @@ def inspect_expense(row: pd.Series) -> None:
     )
     with st.container(horizontal=True):
         if st.button("Approve", type="primary", icon=":material/check:"):
-            saved = record_decisions(
-                DB_PATH,
+            apply_decisions(
                 [row["expense_id"]],
                 "Approved",
                 comment.strip() or "Approved after inspection",
-                reviewer_email,
-            )
-            st.session_state["queue_table"] = EMPTY_SELECTION
-            st.session_state["_queue_notice"] = (
-                ("toast", f"Approved {row['expense_id']}.")
-                if saved
-                else (
-                    "warning",
-                    f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
-                )
             )
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
             if not comment.strip():
                 st.error("Add a comment before rejecting an expense.")
             else:
-                saved = record_decisions(
-                    DB_PATH,
-                    [row["expense_id"]],
-                    "Rejected",
-                    comment.strip(),
-                    reviewer_email,
-                )
-                st.session_state["queue_table"] = EMPTY_SELECTION
-                st.session_state["_queue_notice"] = (
-                    ("toast", f"Rejected {row['expense_id']}.")
-                    if saved
-                    else (
-                        "warning",
-                        f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
-                    )
-                )
+                apply_decisions([row["expense_id"]], "Rejected", comment.strip())
                 st.rerun()
 ```
 
