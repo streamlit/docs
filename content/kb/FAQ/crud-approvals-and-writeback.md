@@ -14,7 +14,7 @@ keywords: CRUD, approval queue, database writeback, write back, st.data_editor, 
 - **Inline CRUD editing and validation:** [`st.data_editor`](/develop/api-reference/data/st.data_editor) supports editing cells and adding or deleting rows (`num_rows="dynamic"`). Use [`st.column_config`](/develop/api-reference/data/st.column_config) (`required=True`, `min_value`, `max_value`, `validate`, `SelectboxColumn`) for fast client-side constraints, then re-validate business rules in Python before committing.
 - **Bulk approvals:** [`st.dataframe(..., on_select="rerun", selection_mode="multi-row")`](/develop/api-reference/data/st.dataframe) lets reviewers check multiple rows and approve or reject them in one click.
 - **Row-level inspection drawers:** Add [`st.column_config.ButtonColumn`](/develop/api-reference/data/st.column_config/st.column_config.buttoncolumn) to open a full-height [`@st.dialog(..., position="right")`](/develop/api-reference/execution-flow/st.dialog) side drawer for receipts, model reasoning, or comments.
-- **Identity and transactional SQL writeback:** Authenticate reviewers with [`st.login`](/develop/api-reference/user/st.login), stamp audit records with [`st.user`](/develop/api-reference/user/st.user), and commit parameterized SQL writes inside `with conn.session as session:` using [`st.connection`](/develop/api-reference/connections/st.connection) on PostgreSQL, Snowflake, or any SQLAlchemy-compatible database.
+- **Identity and transactional SQL writeback:** Authenticate reviewers with [`st.login`](/develop/api-reference/user/st.login), stamp audit records with [`st.user`](/develop/api-reference/user/st.user), and commit parameterized SQL writes via [`st.connection`](/develop/api-reference/connections/st.connection) — using `with conn.session as session:` for `SQLConnection` (PostgreSQL and other SQLAlchemy databases) or `conn.cursor()` / Snowpark `conn.session()` for `SnowflakeConnection`.
 
 ```python
 import pandas as pd
@@ -45,6 +45,7 @@ event = st.dataframe(
         "inspect": st.column_config.ButtonColumn("", type="tertiary", key="po_inspect"),
     },
     hide_index=True,
+    key="po_queue",
     alt="Purchase orders awaiting approval",
 )
 

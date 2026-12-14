@@ -65,22 +65,38 @@ filtered = (
     else revenue
 )
 
-st.echarts_chart(
-    {
-        "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
-        "dataset": {"source": filtered[["quarter", "revenue"]]},
-        "xAxis": {"type": "category"},
-        "yAxis": {"type": "value"},
-        "series": [{"type": "bar", "encode": {"x": "quarter", "y": "revenue"}}],
-    },
-    alt="Quarterly revenue rising from $920K in Q1 to $1.31M in Q4",
-)
+if filtered.empty:
+    st.info("No quarters match your filter.")
+else:
+    if len(filtered) == 1:
+        row = filtered.iloc[0]
+        chart_alt = (
+            f"{row['quarter']} revenue is ${row['revenue'] / 1_000_000:.2f}M ({row['status']})"
+        )
+    else:
+        quarters = ", ".join(filtered["quarter"])
+        chart_alt = (
+            f"Revenue across {quarters}, ranging from "
+            f"${filtered['revenue'].min() / 1_000_000:.2f}M to "
+            f"${filtered['revenue'].max() / 1_000_000:.2f}M"
+        )
 
-with st.expander("View accessible data summary"):
-    st.table(
-        filtered,
-        alt="Quarterly revenue figures and target status",
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
+            "dataset": {"source": filtered[["quarter", "revenue"]]},
+            "xAxis": {"type": "category"},
+            "yAxis": {"type": "value"},
+            "series": [{"type": "bar", "encode": {"x": "quarter", "y": "revenue"}}],
+        },
+        alt=chart_alt,
     )
+
+    with st.expander("View accessible data summary"):
+        st.table(
+            filtered,
+            alt="Filtered quarterly revenue figures and target status",
+        )
 ```
 
 ## Living command and theme audits

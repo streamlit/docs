@@ -37,7 +37,14 @@ base = deals[deals["revenue"] >= min_rev]
 
 @st.fragment
 def cross_filter_panel() -> None:
+    if base.empty:
+        st.info("No deals match the current minimum revenue.")
+        return
+
     by_region = base.groupby("region", as_index=False)["revenue"].sum()
+    # Include the plotted category labels in the key so positional selections reset
+    # when upstream filters change which bars are shown.
+    chart_key = f"region_chart_{'_'.join(by_region['region'])}"
     event = st.echarts_chart(
         {
             "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
@@ -53,10 +60,15 @@ def cross_filter_panel() -> None:
             ],
         },
         on_select="rerun",
-        key="region_chart",
+        key=chart_key,
         alt="Revenue by region; click bars to filter accounts",
     )
-    indices = [i for g in event.selection.selected for i in g["data_indices"]]
+    indices = [
+        i
+        for g in event.selection.selected
+        for i in g["data_indices"]
+        if i < len(by_region)
+    ]
     selected_regions = by_region.iloc[indices]["region"].tolist()
     filtered = base[base["region"].isin(selected_regions)] if selected_regions else base
     st.dataframe(filtered, hide_index=True, alt="Accounts matching the selected regions")

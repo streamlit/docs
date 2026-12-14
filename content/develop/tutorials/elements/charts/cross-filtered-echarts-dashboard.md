@@ -219,6 +219,9 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
     )
 
     chart_col, detail_col = st.columns([1, 1])
+    # Include the plotted region labels in the key so positional selections reset
+    # whenever upstream filters change which bars appear or their order.
+    chart_key = f"region_bar_chart_{'_'.join(by_region['region'])}"
     with chart_col.container(border=True, height="stretch"):
         st.markdown("**Revenue by region**")
         st.caption("Click one or more bars to cross-filter the trend and accounts table.")
@@ -237,7 +240,7 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
                 ],
             },
             on_select="rerun",
-            key="region_bar_chart",
+            key=chart_key,
             height=300,
             alt="Total revenue by region; click bars to filter accounts and trend",
         )
@@ -344,7 +347,7 @@ Use [`st.grid(4)`](/develop/api-reference/layout/st.grid) with `border=True` and
 Put the clickable bar chart, sibling trend chart, and detail table inside one `@st.fragment` so clicking a bar reruns only that section:
 
 1. Pass the aggregated dataframe to `st.echarts_chart` via `"dataset": {"source": by_region}` so Streamlit transfers it over Apache Arrow and enables the chart toolbar's **Show data** table.
-2. Add `"selectedMode": "multiple"` on the bar series, pass `on_select="rerun"`, and give the chart a stable `key="region_bar_chart"`.
+2. Add `"selectedMode": "multiple"` on the bar series, pass `on_select="rerun"`, and key the chart by the ordered category labels (`f"region_bar_chart_{'_'.join(by_region['region'])}"`) so selections persist while the plotted bars stay the same and reset cleanly if upstream filters change which bars appear.
 3. Read `event.selection.selected` to map `data_indices` back to `by_region.iloc[selected_indices]["region"]` and filter both the quarterly line chart and the accounts `st.dataframe`.
 4. Format tooltip and axis numbers without JavaScript using Streamlit formats (`"valueFormatter": "dollar"`, `"formatter": "compact"`).
 

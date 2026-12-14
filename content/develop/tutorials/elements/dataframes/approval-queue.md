@@ -75,7 +75,7 @@ def init_db(db_path: str) -> None:
             """
             CREATE TABLE IF NOT EXISTS decisions_audit (
                 audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                expense_id TEXT NOT NULL,
+                expense_id TEXT NOT NULL UNIQUE,
                 status TEXT NOT NULL,
                 comment TEXT NOT NULL,
                 reviewer TEXT NOT NULL,
@@ -156,17 +156,22 @@ def load_audit_log(db_path: str) -> pd.DataFrame:
 
 def record_decisions(
     db_path: str, expense_ids: list[str], status: str, comment: str, reviewer: str
-) -> None:
+) -> bool:
     decided_at = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(db_path) as conn:
-        conn.executemany(
-            """
-            INSERT INTO decisions_audit (expense_id, status, comment, reviewer, decided_at)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            [(eid, status, comment, reviewer, decided_at) for eid in expense_ids],
-        )
-        conn.commit()
+        try:
+            conn.executemany(
+                """
+                INSERT INTO decisions_audit (expense_id, status, comment, reviewer, decided_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                [(eid, status, comment, reviewer, decided_at) for eid in expense_ids],
+            )
+            conn.commit()
+            return True
+        except sqlite3.IntegrityError:
+            conn.rollback()
+            return False
 
 
 init_db(DB_PATH)
@@ -180,10 +185,20 @@ reviewer_email = st.user.get("email") or "reviewer@example.com"
 
 
 def bulk_decide(expense_ids: list[str], status: str, comment: str) -> None:
-    record_decisions(DB_PATH, expense_ids, status, comment, reviewer_email)
+    saved = record_decisions(DB_PATH, expense_ids, status, comment, reviewer_email)
     # Assign an empty selection in a callback so the browser clears row checkboxes
     st.session_state["queue_table"] = EMPTY_SELECTION
-    st.toast(f"{status} {len(expense_ids)} expense(s).")
+    # Defer UI notices out of fragment callbacks; render them inside review_queue()
+    if saved:
+        st.session_state["_queue_notice"] = (
+            "toast",
+            f"{status} {len(expense_ids)} expense(s).",
+        )
+    else:
+        st.session_state["_queue_notice"] = (
+            "warning",
+            "One or more selected expenses were already reviewed. The queue has been refreshed.",
+        )
 
 
 @st.dialog("Inspect expense", position="right", width="medium")
@@ -212,7 +227,7 @@ def inspect_expense(row: pd.Series) -> None:
     )
     with st.container(horizontal=True):
         if st.button("Approve", type="primary", icon=":material/check:"):
-            record_decisions(
+            saved = record_decisions(
                 DB_PATH,
                 [row["expense_id"]],
                 "Approved",
@@ -220,13 +235,20 @@ def inspect_expense(row: pd.Series) -> None:
                 reviewer_email,
             )
             st.session_state["queue_table"] = EMPTY_SELECTION
-            st.toast(f"Approved {row['expense_id']}.")
+            st.session_state["_queue_notice"] = (
+                ("toast", f"Approved {row['expense_id']}.")
+                if saved
+                else (
+                    "warning",
+                    f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
+                )
+            )
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
             if not comment.strip():
                 st.error("Add a comment before rejecting an expense.")
             else:
-                record_decisions(
+                saved = record_decisions(
                     DB_PATH,
                     [row["expense_id"]],
                     "Rejected",
@@ -234,7 +256,14 @@ def inspect_expense(row: pd.Series) -> None:
                     reviewer_email,
                 )
                 st.session_state["queue_table"] = EMPTY_SELECTION
-                st.toast(f"Rejected {row['expense_id']}.")
+                st.session_state["_queue_notice"] = (
+                    ("toast", f"Rejected {row['expense_id']}.")
+                    if saved
+                    else (
+                        "warning",
+                        f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
+                    )
+                )
                 st.rerun()
 
 
@@ -244,6 +273,13 @@ st.caption(f"Signed in as `{reviewer_email}`. Review expenses above $5,000.")
 
 @st.fragment
 def review_queue() -> None:
+    if notice := st.session_state.pop("_queue_notice", None):
+        level, message = notice
+        if level == "toast":
+            st.toast(message)
+        else:
+            st.warning(message)
+
     pending = load_pending_expenses(DB_PATH)
     audit = load_audit_log(DB_PATH)
 
@@ -267,6 +303,12 @@ def review_queue() -> None:
     if risk_filter:
         filtered = filtered[filtered["risk"].isin(risk_filter)]
     filtered = filtered.reset_index(drop=True)
+
+    # Clear positional row selections whenever filters or underlying rows change
+    row_ids = tuple(filtered["expense_id"])
+    if st.session_state.get("_queue_row_ids") != row_ids:
+        st.session_state["_queue_row_ids"] = row_ids
+        st.session_state["queue_table"] = EMPTY_SELECTION
 
     if filtered.empty:
         st.info("No pending expenses match the current filters.")
@@ -352,11 +394,11 @@ review_queue()
 
 2. Define `init_db`, `load_pending_expenses`, `load_audit_log`, and `record_decisions` (from the complete code above). Notice two key details:
    - `load_pending_expenses` excludes any `expense_id` already present in `decisions_audit`, so reviewed rows leave the queue automatically.
-   - `record_decisions` uses parameterized `?` placeholders inside a single transaction (`conn.commit()`), preventing SQL injection and ensuring bulk actions succeed or roll back atomically.
+   - `decisions_audit.expense_id` is marked `UNIQUE`, and `record_decisions` uses parameterized `?` placeholders inside a single transaction (`conn.commit()`), catching `sqlite3.IntegrityError` and rolling back if another reviewer already decided one of the expenses.
 
    <Tip>
 
-   When moving from SQLite to PostgreSQL or Snowflake, replace `sqlite3.connect` with `conn = st.connection("sql")` (or `"snowflake"`), read pending rows with `conn.query(..., ttl=0)`, and write inside `with conn.session as session:`. See [PostgreSQL](/develop/tutorials/databases/postgresql) and [Snowflake](/develop/tutorials/databases/snowflake).
+   When moving from SQLite to PostgreSQL or another SQLAlchemy database, use `conn = st.connection("sql")`, read with `conn.query(..., ttl=0)`, and write inside `with conn.session as session:`. For Snowflake, use `conn = st.connection("snowflake")` and write through `conn.cursor()` or a Snowpark `conn.session()`. See [PostgreSQL](/develop/tutorials/databases/postgresql) and [Snowflake](/develop/tutorials/databases/snowflake).
 
    </Tip>
 
@@ -403,7 +445,7 @@ def inspect_expense(row: pd.Series) -> None:
     )
     with st.container(horizontal=True):
         if st.button("Approve", type="primary", icon=":material/check:"):
-            record_decisions(
+            saved = record_decisions(
                 DB_PATH,
                 [row["expense_id"]],
                 "Approved",
@@ -411,13 +453,20 @@ def inspect_expense(row: pd.Series) -> None:
                 reviewer_email,
             )
             st.session_state["queue_table"] = EMPTY_SELECTION
-            st.toast(f"Approved {row['expense_id']}.")
+            st.session_state["_queue_notice"] = (
+                ("toast", f"Approved {row['expense_id']}.")
+                if saved
+                else (
+                    "warning",
+                    f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
+                )
+            )
             st.rerun()
         if st.button("Reject", icon=":material/close:"):
             if not comment.strip():
                 st.error("Add a comment before rejecting an expense.")
             else:
-                record_decisions(
+                saved = record_decisions(
                     DB_PATH,
                     [row["expense_id"]],
                     "Rejected",
@@ -425,7 +474,14 @@ def inspect_expense(row: pd.Series) -> None:
                     reviewer_email,
                 )
                 st.session_state["queue_table"] = EMPTY_SELECTION
-                st.toast(f"Rejected {row['expense_id']}.")
+                st.session_state["_queue_notice"] = (
+                    ("toast", f"Rejected {row['expense_id']}.")
+                    if saved
+                    else (
+                        "warning",
+                        f"{row['expense_id']} was already reviewed. The queue has been refreshed.",
+                    )
+                )
                 st.rerun()
 ```
 

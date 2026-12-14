@@ -151,6 +151,12 @@ queue = conn.query(
     """,
     ttl=0,
 )
+# Reset positional row selections whenever the queue's rows change
+row_ids = tuple(queue["item_id"])
+if st.session_state.get("_bulk_queue_row_ids") != row_ids:
+    st.session_state["_bulk_queue_row_ids"] = row_ids
+    st.session_state["bulk_queue"] = EMPTY_SELECTION
+
 display = queue.assign(inspect=":material/open_in_new: Inspect")
 
 event = st.dataframe(
