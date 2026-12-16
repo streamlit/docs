@@ -2195,6 +2195,7 @@
 <url><loc>https://docs.streamlit.io/develop/concepts/design/layouts-and-containers</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/concepts/design/multithreading</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/concepts/design/performance</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/develop/concepts/design/project-setup</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/concepts/design/timezone-handling</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/concepts/design/writeback</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/concepts/app-testing</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -2300,6 +2301,7 @@
 <url><loc>https://docs.streamlit.io/develop/tutorials/elements/dataframe-row-selections</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/create-a-multiple-container-fragment</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/run-fragments-in-parallel</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/start-and-stop-fragment-auto-reruns</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/trigger-a-full-script-rerun-from-a-fragment</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -2309,6 +2311,7 @@
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/validate-and-edit-chat-responses</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/build-conversational-apps</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/llm-quickstart</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/stream-cited-answers</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/multipage</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/multipage/dynamic-navigation</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/configuration-and-theming</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
