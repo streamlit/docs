@@ -1,11 +1,17 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Streamlit community support
+  - name: 📚 Documentation improvement
+    url: https://github.com/streamlit/streamlit/issues/new?template=docs_improvement.yml
+    about: All documentation issues are tracked in streamlit/streamlit. Report a docs issue or suggest an improvement there.
+  - name: 🐛 Streamlit bug report or feature request
+    url: https://github.com/streamlit/streamlit/issues/new/choose
+    about: Report a bug or request a feature in the main streamlit/streamlit repository.
+  - name: 💬 Streamlit community support
     url: https://discuss.streamlit.io/
-    about: Please ask and answer questions here.
-  - name: Streamlit documentation
+    about: Please ask and answer questions on the Streamlit community forum.
+  - name: 📖 Streamlit documentation
     url: https://docs.streamlit.io/
-    about: To learn more about how Streamlit works.
-  - name: Streamlit docs README
+    about: Learn more about how Streamlit works.
+  - name: 📝 Streamlit docs README
     url: https://github.com/streamlit/docs/blob/main/README.md
-    about: To learn how Streamlit's documentation works.
+    about: Learn how Streamlit's documentation works.
