@@ -164,12 +164,14 @@ Yes. Streamlit apps run in production at companies of every size: inside Snowfla
 
 ### Does Streamlit always rerun the entire app from top to bottom?
 
-No—top-to-bottom execution is the default starting model so apps stay simple to write, not what production apps actually recompute on every click:
+Only by default—and by design. Starting with top-to-bottom execution keeps simple apps genuinely simple: you write linear Python with no callback graphs, no manual event wiring, and no out-of-sync UI bugs, which also makes apps easy for teams to review and for coding agents to build.
+
+As your app grows into a demanding dashboard or workflow app, you keep the same clean model while two layers make interactions fast:
 
 - **Automatic optimizations:** A rerun never reloads the browser page. Streamlit updates the existing page in place over WebSocket, deduplicates eligible large unchanged elements (such as large dataframes and charts) through a frontend message cache, starts new full-script runs immediately on new interactions (`runner.fastReruns`), and handles everyday interactions like in-browser dataframe sorting/scrolling/search, chart zoom/tooltips, tab switching, and input validation without rerunning your script.
-- **Built-in execution controls:** Production apps combine [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) (including `refresh_mode="background"`), [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) for independent partial reruns, keyed fragment reruns (`st.rerun("key")`) from widget callbacks for targeted updates, `on_change="ignore"` to buffer widget edits in the browser with zero reruns, [`st.form`](/develop/api-reference/execution-flow/st.form) for batch submission, and lazy containers (`on_change="rerun"` + `.open`).
+- **Simple, progressive patterns:** Add [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) (including `refresh_mode="background"`) and [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) so expensive queries and models don't repeat, then add [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) (and `parallel=True`), keyed fragment reruns (`st.rerun("key")`) from callbacks, `on_change="ignore"`, [`st.form`](/develop/api-reference/execution-flow/st.form), or lazy containers (`on_change="rerun"` + `.open`) only where an app needs tighter scoping.
 
-To learn how these layers work together, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
+To learn how these patterns fit together, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
 ### Will my app break when I upgrade Streamlit?
 

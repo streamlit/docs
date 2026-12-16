@@ -7,15 +7,19 @@ keywords: controlling reruns, avoid full script reruns, rerun model, top to bott
 
 # Controlling reruns
 
-By default, Streamlit runs your Python script from top to bottom whenever a user interacts with a widget. That model is why Streamlit apps are short, readable, and easy for both humans and coding agents to build without wiring up manual event handlers or callback graphs.
+Streamlit's execution model is designed around a simple idea: **keep simple apps simple, and let you add targeted performance controls only where your app actually needs them.**
 
-In practice, production Streamlit apps rarely recompute or redraw the entire page on every click. Between what Streamlit optimizes automatically and the built-in execution controls you can opt into, you decide how much code runs and when.
+By default, Streamlit runs your Python script from top to bottom whenever a user interacts with a widget. That model is a deliberate strength:
 
-<Tip>
+- **No callback boilerplate:** Your UI is a plain, linear Python description of the current state—no manual event wiring or callback dependency graphs to maintain.
+- **No out-of-sync UI bugs:** Because the rendered view is derived directly from your script, you don't have to remember which charts or metrics depend on which filter.
+- **Easy for people and coding agents to read and maintain:** The query, logic, and output sit side by side, so teams can review changes quickly and coding agents can build and update apps reliably.
 
-**Start with caching first.** Running a short Python script takes milliseconds—what actually slows a rerun down is repeating expensive database queries, data transformations, or model loads. Adding [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) (for data and computations) or [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) (for connections and ML models) prevents slow work from running again on every interaction. Add fragments, forms, or `on_change="ignore"` when you also want to scope or defer UI updates.
+As an app grows from a quick script into a multi-panel dashboard or workflow app, you never have to rewrite it or switch programming models. Most fast production apps follow a simple progression:
 
-</Tip>
+1. **Start with plain Python:** Streamlit's in-place WebSocket updates, frontend message cache, and built-in table/chart/container interactions keep everyday apps responsive automatically.
+2. **Add caching for expensive work:** Decorate slow queries, data transforms, or model loads with [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) or [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource). Running Python takes milliseconds—caching removes the expensive work, and for many production apps it's all you need.
+3. **Scope or batch updates where it matters:** Add [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) (including `parallel=True` or keyed `st.rerun("key")`), `on_change="ignore"`, or [`st.form`](/develop/api-reference/execution-flow/st.form) to isolate heavy sections while keeping the exact same readable Python inside each block.
 
 ## What Streamlit optimizes automatically
 
@@ -37,9 +41,9 @@ Even without adding any decorators or callbacks, a rerun does **not** reload the
 3. **WebSocket deltas and message caching:** Streamlit sends delta messages over WebSocket, replacing eligible large unchanged messages with hash references from the frontend message cache.
 4. **In-place frontend update:** The frontend reconciles the updated delta tree in place without reloading the browser page.
 
-## Choose the right tool to avoid unnecessary work
+## Scale from simple scripts to fast, complex apps
 
-As an app grows, combine these built-in mechanisms to skip expensive computation, isolate interactive sections, or defer reruns completely:
+When an app grows beyond a simple script, combine a few built-in patterns to cache data, isolate heavy panels, or batch inputs—without leaving plain Python:
 
 | Goal | Tool | What runs on interaction |
 | --- | --- | --- |

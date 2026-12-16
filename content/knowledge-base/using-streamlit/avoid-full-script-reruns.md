@@ -7,7 +7,7 @@ keywords: rerun, full script rerun, top to bottom, always rerun, frontend messag
 
 # Does Streamlit always rerun the entire script from top to bottom?
 
-**No.** Top-to-bottom execution is Streamlit's default mental model so simple apps stay short and readable, but real apps rarely recompute or redraw everything on every click. Two layers keep interactions fast: what Streamlit optimizes automatically, and the controls you can opt into as your app grows.
+**Only by default—and by design.** Top-to-bottom execution keeps simple apps genuinely simple: you write readable Python with no callback graphs to wire up and no stale UI state to debug. When an app grows into a complex, high-traffic dashboard or workflow tool, you don't need to rewrite it—Streamlit's automatic optimizations plus a few straightforward patterns keep interactions fast while preserving the same clean programming model.
 
 ## What Streamlit optimizes automatically
 
