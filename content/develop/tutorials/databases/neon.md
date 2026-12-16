@@ -65,14 +65,16 @@ If you already have a Neon project that you want to use, you can [skip to the ne
    ```
 
 1. If you do not already have a `.streamlit/secrets.toml` file in your app's root directory, create an empty secrets file.
-1. Copy your connection string and add it to your app's `.streamlit/secrets.toml` file as follows:
+1. Copy your connection string and add it to your app's `.streamlit/secrets.toml` file. Replace the `postgresql://` scheme with `postgresql+psycopg2://`:
 
    ```toml
    # .streamlit/secrets.toml
 
    [connections.neon]
-   url="postgresql://neondb_owner:xxxxxxxxxxxx@ep-adjective-noun-xxxxxxxx.us-east-2.aws.neon.tech/neondb?sslmode=require"
+   url="postgresql+psycopg2://neondb_owner:xxxxxxxxxxxx@ep-adjective-noun-xxxxxxxx.us-east-2.aws.neon.tech/neondb?sslmode=require"
    ```
+
+   Naming the driver in the scheme tells SQLAlchemy to use `psycopg2` from your requirements. Without it, SQLAlchemy 2.1 and later default to `psycopg` (version 3), which isn't installed.
 
    <Important>
        Add this file to `.gitignore` and don't commit it to your GitHub repo!
