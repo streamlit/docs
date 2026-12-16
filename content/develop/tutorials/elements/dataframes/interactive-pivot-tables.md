@@ -23,7 +23,7 @@ In this tutorial, you'll build a regional sales pivot explorer with hierarchical
 
 ## Prerequisites
 
-- This tutorial requires Python 3.10+, Streamlit 1.51+, and the following Python packages:
+- This tutorial requires the following Python packages (`streamlit-pivot` itself supports Python 3.10+ and Streamlit 1.51+):
 
   ```text
   streamlit>=1.68.0
