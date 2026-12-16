@@ -164,7 +164,7 @@ You'll build an interactive time-series chart of the stock prices with a multi-l
    stock_data = get_data()
    ```
 
-   The `@st.cache_data` decorator turns `get_data()` into a cahced function. Streamlit will only download the data once since the data will be saved in a cache. For more information about caching, see [Caching overview](/develop/concepts/architecture/caching).
+   The `@st.cache_data` decorator turns `get_data()` into a cached function. Streamlit will only download the data once since the data will be saved in a cache. For more information about caching, see [Caching overview](/develop/concepts/architecture/caching).
 
 1. Define a mouseover selection event in Altair.
 
@@ -238,7 +238,7 @@ You'll build an interactive time-series chart of the stock prices with a multi-l
 
 ### Build the annotation layer
 
-Now that you have the first chart that shows the data, you can annotate it with text and an emoji. In this section, you'll add some emojis and tooltips to mark specifc points of interest.
+Now that you have the first chart that shows the data, you can annotate it with text and an emoji. In this section, you'll add some emojis and tooltips to mark specific points of interest.
 
 1. Create a list of annotations.
 

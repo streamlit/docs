@@ -108,4 +108,4 @@ We'd love to help you share your Component with the Streamlit Community! To shar
 3. Add your component to the [Community Component Tracker](https://discuss.streamlit.io/t/streamlit-components-community-tracker/4634).
 4. Tweet us at [@streamlit](https://twitter.com/streamlit) so that we can retweet your announcement for you.
 
-Our [Components Gallery](https://streamlit.io/components) is updated approximately every month. Follow the above recommendations to maximize the liklihood of your component landing in our Components Gallery. Community Components featured in our docs are hand-curated on a less-regular basis. Popular components with many stars and good documentation are more likely to be selected.
+Our [Components Gallery](https://streamlit.io/components) is updated approximately every month. Follow the above recommendations to maximize the likelihood of your component landing in our Components Gallery. Community Components featured in our docs are hand-curated on a less-regular basis. Popular components with many stars and good documentation are more likely to be selected.

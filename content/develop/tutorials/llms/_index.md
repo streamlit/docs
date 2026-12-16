@@ -31,7 +31,7 @@ Build a chat app using the LangChain framework with OpenAI.
 
 <h5>Get chat response feedback</h5>
 
-Buid a chat app and let users rate the responses.
+Build a chat app and let users rate the responses.
 (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>thumb_up</i>
 <i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>thumb_down</i>)
 

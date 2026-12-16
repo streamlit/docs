@@ -34,7 +34,7 @@ Streamlit also uses other worker threads internally. For example, a worker threa
 
 When a user connects to your app, this creates a new session and runs the page code in a script thread to initialize the app for that user. As the page code runs, it renders elements in the user's browser tab and reports state back to the server. When the user interacts with the app, Streamlit reruns the page code, re-rendering the elements in the browser tab and updating state on the server. A rerun may use the current script thread or a newly created one, so don't rely on thread identity across reruns.
 
-This is a simplifed illustration to show how Streamlit works:
+This is a simplified illustration to show how Streamlit works:
 
 ![Each user session uses script threads to communicate between the user's front end and the Streamlit server.](/images/concepts/Streamlit-threading.svg)
 

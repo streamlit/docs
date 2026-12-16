@@ -618,7 +618,7 @@ st.text(load_data(dt=now))
 
 Let's now consider a case where we want to override Streamlit's default hashing mechanism for NumPy arrays. While Streamlit natively hashes Pandas and NumPy objects, there may be cases where you want to override Streamlit's default hashing mechanism for these objects.
 
-For example, let's say we create a cache-decorated `show_data` function that accepts a NumPy array and returns it without modification. In the bellow app, `data = df["str"].unique()` (which is a NumPy array) is passed to the `show_data` function.
+For example, let's say we create a cache-decorated `show_data` function that accepts a NumPy array and returns it without modification. In the app below, `data = df["str"].unique()` (which is a NumPy array) is passed to the `show_data` function.
 
 ```python
 import time

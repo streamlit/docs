@@ -145,7 +145,7 @@ If everything worked out (and you used the example table we created above), your
 
 ![Finished app screenshot](/images/databases/supabase-10.png)
 
-As Supabase uses PostgresSQL under the hood, you can also connect to Supabase by using the connection string Supabase provides under Settings > Databases. From there, you can refer to the [PostgresSQL tutorial](/develop/tutorials/databases/postgresql) to connect to your database.
+As Supabase uses PostgreSQL under the hood, you can also connect to Supabase by using the connection string Supabase provides under Settings > Databases. From there, you can refer to the [PostgreSQL tutorial](/develop/tutorials/databases/postgresql) to connect to your database.
 
 ## Using the Supabase Python Client Library
 

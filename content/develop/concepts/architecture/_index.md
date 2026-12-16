@@ -37,7 +37,7 @@ Every Streamlit app has a few widgets in the top right to help you as you develo
 
 <h5>Caching</h5>
 
-Make your app performant by caching results to avoid unecessary recomputation with each rerun.
+Make your app performant by caching results to avoid unnecessary recomputation with each rerun.
 
 </RefCard>
 

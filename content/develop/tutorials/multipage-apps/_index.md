@@ -13,7 +13,7 @@ keywords: multipage apps, custom navigation, dynamic navigation, page management
 
 <h5>Create a dynamic navigation menu</h5>
 
-Create a dynamic, user-dependant navigation menu with `st.navigation`.
+Create a dynamic, user-dependent navigation menu with `st.navigation`.
 
 </RefCard>
 
