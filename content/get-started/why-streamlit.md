@@ -164,7 +164,7 @@ Yes. Streamlit apps run in production at companies of every size: inside Snowfla
 
 ### Does Streamlit always rerun the entire app from top to bottom?
 
-Only by default—and by design. Starting with top-to-bottom execution keeps simple apps genuinely simple: you write linear Python with no callback graphs, no manual event wiring, and no out-of-sync UI bugs, which also makes apps easy for teams to review and for coding agents to build.
+No—that's only the default. Starting with top-to-bottom execution keeps simple apps genuinely simple: you write linear Python with no callback graphs, no manual event wiring, and no out-of-sync UI bugs, which also makes apps easy for teams to review and for coding agents to build.
 
 As your app grows into a demanding dashboard or workflow app, you keep the same clean model while two layers make interactions fast:
 
