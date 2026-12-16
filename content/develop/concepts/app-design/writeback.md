@@ -192,6 +192,8 @@ if click := st.session_state.inspect_click:
     inspect_item(queue.iloc[click.row])
 ```
 
+In multi-reviewer apps, enforce a `UNIQUE` constraint on `decisions_audit.item_id` and catch integrity errors to prevent conflicting decisions when two reviewers have the same row open; see [Build an approval and bulk-review queue](/develop/tutorials/elements/dataframe-approval-queue) for a complete concurrency-safe implementation.
+
 ## Client-side vs. server-side validation
 
 Combine fast browser-side constraints with authoritative Python checks before writing to your database:

@@ -7,7 +7,7 @@ keywords: accessibility, a11y, WCAG, WCAG 2.2, Section 508, EN 301 549, alt text
 
 # Accessibility and WCAG 2.2
 
-Streamlit targets **WCAG 2.2 Level A and AA** across its commands, app shell, and default themes, which also covers US Section 508 (WCAG 2.0 A/AA) and EN 301 549 (WCAG 2.1 A/AA).
+Streamlit targets **WCAG 2.2 Level A and AA** across its commands, app shell, and default themes — the criteria commonly referenced by US Section 508 and EN 301 549. See the [command WCAG 2.2 inventory](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-wcag.md) for current per-command status.
 
 Accessibility conformance is a shared responsibility and applies to the **app you ship**, not to the library on its own. Streamlit provides accessible primitives and theme defaults, while your app supplies meaningful text alternatives, clear labels, captions, and non-color encodings for your content.
 
@@ -17,8 +17,8 @@ Out of the box, Streamlit's app shell and native commands provide:
 
 - **Landmarks and bypass blocks:** A `<main>` landmark, a named page-navigation (`<nav>`) landmark when multipage navigation is shown, and a "**Skip to main content**" link for keyboard users.
 - **Keyboard operation and focus management:** Most native widgets — including `st.date_input`, `st.time_input`, `st.multiselect`, and top navigation — are keyboard-operable, with visible focus indicators and focus containment inside open [`st.dialog`](/develop/api-reference/execution-flow/st.dialog) modals and side drawers.
-- **Default AA text contrast:** Streamlit's default light and dark themes meet WCAG AA contrast (at least 4.5:1) for body text, secondary/muted UI text, links, and white labels on primary buttons when you keep the default colors.
-- **Target sizing and reduced motion:** Main-menu triggers, sidebar expand/collapse controls, and element toolbar actions meet the 24×24 CSS px minimum target size (at the default 16px root font size), and animations across modals, tabs, skeletons, and shimmer indicators respect `prefers-reduced-motion`.
+- **Default AA text contrast:** Streamlit's default light and dark themes target WCAG AA text contrast for body text, secondary/muted UI text, links, and white labels on primary buttons when you keep the default colors (see exact contrast floors and measurements in [`wiki/accessibility-theme.md`](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md)).
+- **Target sizing and reduced motion:** Key shell controls (such as main-menu triggers, sidebar expand/collapse controls, and element toolbar actions) target WCAG AA minimum target sizes as tracked in [`wiki/accessibility-theme.md`](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md), and animations across modals, tabs, skeletons, and shimmer indicators respect `prefers-reduced-motion`.
 
 <Tip>
 
