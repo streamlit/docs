@@ -741,6 +741,8 @@ site_menu:
     url: /develop/tutorials/execution-flow
   - category: Develop / Tutorials / Execution flow / Handle slow calculations in interactive apps
     url: /develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs
+  - category: Develop / Tutorials / Execution flow / Stream real-time logs with Socket.IO
+    url: /develop/tutorials/execution-flow/stream-logs-with-socketio
   - category: Develop / Tutorials / Execution flow / FRAGMENTS
   - category: Develop / Tutorials / Execution flow / Rerun your app from a fragment
     url: /develop/tutorials/execution-flow/trigger-a-full-script-rerun-from-a-fragment

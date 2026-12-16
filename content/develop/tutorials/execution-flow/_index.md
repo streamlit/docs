@@ -17,6 +17,14 @@ Keep slow simulations responsive with `on_change="ignore"`, independent fragment
 
 </RefCard>
 
+<RefCard href="/develop/tutorials/execution-flow/stream-logs-with-socketio">
+
+<h5>Stream real-time logs with Socket.IO</h5>
+
+Mount a `python-socketio` ASGI server inside `st.App` to stream live backend logs and send bidirectional commands back to workers.
+
+</RefCard>
+
 </TileContainer>
 
 ## Fragments
