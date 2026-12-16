@@ -1,7 +1,7 @@
 ---
 title: Chart elements
 slug: /develop/api-reference/charts
-description: Create interactive data visualizations with Streamlit's charting capabilities including simple charts, advanced visualization libraries, and community components.
+description: Create interactive data visualizations with Streamlit's native chart elements, including Apache ECharts, simple charts, Altair, Vega-Lite, Plotly, PyDeck, Mermaid, Graphviz, and Matplotlib.
 keywords: charts, visualization, echarts, matplotlib, vega-lite, dashboards, cross-filtering, deck.gl, altair, plotly, bokeh, pydeck, graphviz, maps, line chart, bar chart, area chart, scatter chart
 ---
 

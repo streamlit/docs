@@ -20,7 +20,7 @@ Streamlit has native commands for several charting libraries. They differ in whi
 
 ## Choose a chart command
 
-Default to [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart) for new charts. It follows your app's theme (including light and dark mode), covers the widest range of chart types, animates when the data changes, supports a built-in zoom slider (`dataZoom`), sends dataframes to the browser efficiently as Arrow when passed in `dataset.source`, and stays fast with large datasets.
+Default to [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart) (available since Streamlit 1.64.0) for new charts. It follows your app's theme (including light and dark mode), covers the widest range of chart types, animates when the data changes, supports a built-in zoom slider (`dataZoom`), sends dataframes to the browser efficiently as Arrow when passed in `dataset.source`, and stays fast with large datasets.
 
 Rank chart commands in this order:
 
@@ -84,14 +84,14 @@ st.bar_chart(
 
 ## Apache ECharts
 
-Streamlit ships with **Apache ECharts 6.1**. Prefer docs and examples for this version over older tutorials written for ECharts 4 or 5.
+`st.echarts_chart` is available since Streamlit 1.64.0 (with `on_select` selections, Arrow `dataset.source` support, and number formatters added in 1.67.0–1.68.0) and ships with **Apache ECharts 6.1**. Prefer docs and examples for ECharts 6 over older tutorials written for ECharts 4 or 5.
 
 `st.echarts_chart` accepts an [ECharts option](https://echarts.apache.org/en/option.html) as a dictionary, a JSON string, or a `pyecharts` chart. Build the chart from one dataframe (pandas, Polars, PyArrow, and others) in `dataset.source` rather than inline Python lists in `series.data` or `xAxis.data`. Always do this for more than about 1,000 rows, and don't call `.tolist()` or `.to_list()` on a column to fill `series.data`. Graph, sankey, chord, tree, treemap, sunburst, `themeRiver`, and `lines` (coordinate-pair lines, not `line`) series don't read `dataset`, so pass them plain Python values in `series.data` (and `series.links`).
 
 Using a dataframe in `dataset.source` has several advantages:
 
 - **Faster for large data.** Streamlit sends the dataframe as Arrow, which is smaller and faster than inline values and keeps its column order. Map columns with `series[i].encode` when column order isn't enough.
-- **Missing values and whole columns.** Missing values become `null`, and a whole column (an array or Series) can be the source. Inline values (for example, in `series.data` or `markLine`) convert NumPy numbers and booleans, datetimes (ISO strings, UTC if timezone-aware), durations (milliseconds), and `Decimal` the same way scalars convert in `dataset.source`, while arrays, Series, and missing values (`NaN`, `pd.NaT`, `pd.NA`) raise an error.
+- **Missing values and whole columns.** In `dataset.source`, missing values become `null`, and a whole column (an array or Series) can be the source. In inline values (for example, `series.data` or `markLine`), scalars convert the same way—NumPy numbers and booleans, datetimes (ISO strings, UTC if timezone-aware), durations (milliseconds), and `Decimal`—while arrays, Series, and missing values (`NaN`, `pd.NaT`, `pd.NA`) raise an error.
 - **Show data.** The chart's hover toolbar gets a **Show data** button that displays the dataframe as a table. With several dataframes, the button is hidden.
 - **Agent API.** The [agent API](/develop/concepts/ai-agents/agent-access) reports the dataframe as a table (schema, preview, and full data). Inline values only appear inside the raw option, and charts with several dataframes report the option without a table.
 
@@ -124,7 +124,7 @@ Keep these points in mind:
 
 - **Reset the index to plot it.** Streamlit doesn't send the dataframe index, so call `df.reset_index()` if you want to plot it.
 - **Only `dataset.source` accepts a dataframe.** Passing a dataframe in `series.data` or `xAxis.data` raises an error.
-- **JSON-compatible options only.** JavaScript callbacks (`formatter` functions, `JsCode`), `custom` series, GeoJSON map registration, and ECharts GL / 3D charts raise an error.
+- **JSON-compatible options only.** JavaScript callbacks (`formatter` functions, `JsCode`), `custom` series, GeoJSON map registration, and ECharts GL / 3D charts raise an error. If you need JavaScript callbacks or ECharts GL, use a [custom component](/develop/concepts/custom-components/components-v2) or a community component.
 - **Format values without JavaScript.** Set `tooltip.valueFormatter` (or `series[i].tooltip.valueFormatter`) to an `st.metric` number format such as `"dollar"`, `"compact"`, or `"%,d visits"`. String templates like `"{b}: {c}"` work in labels and tooltips, and tooltip templates also expand `{@dimension}` and `{@[index]}`. One format applies to every value of a series, so set `encode.tooltip` to the dimensions the tooltip should show. With a dataframe source, the tooltip displays each `encode.tooltip` dimension on its own line, labeled with its column name.
 - **Number formats in labels.** `axisLabel.formatter` and series `label.formatter` accept the same number formats. Use `"percent"` on 0–1 shares instead of rescaling them to 0–100. On a pie chart, `"percent"` formats the slice value, so use `"{d}%"` for slice shares.
 - **Numbers on a category axis are positions.** A marker at `{"xAxis": 2023}` means category index 2023 (0-based), not the label `"2023"`, so a year axis drops it. Pass labels as strings, and cast numeric category columns such as years with `.astype(str)`.
@@ -400,6 +400,8 @@ st.write(date_range)
 - **Target an axis on an ECharts brush.** Set `"brush": {"xAxisIndex": "all"}` so brushed regions appear in `event.selection.areas`.
 - **Set `key` to preserve selections.** Set `key` on ECharts, Altair, Vega-Lite, and pydeck charts to keep a selection when the data changes. Without a key, changing the chart resets the selection. Plotly selections reset whenever the figure changes, even with a key.
 - **Type-annotate selection events.** Import `EChartsState`, `VegaLiteState`, `PlotlyState`, or `PydeckState` from `streamlit.typing`.
+
+For a complete multi-chart dashboard with cross-filtering, URL-bound filters, and parallel fragments, see [Build a cross-filtered dashboard with ECharts](/develop/tutorials/elements/cross-filtered-echarts-dashboard).
 
 ## Chart large datasets
 
