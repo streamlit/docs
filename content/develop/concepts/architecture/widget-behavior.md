@@ -264,9 +264,16 @@ For step 2, prior to v1.46.0, Streamlit would ignore the value in Session State 
 
 When rerunning a script without changing a widget's identity:
 
-1. Streamlit will connect to the existing frontend and backend parts.
-2. If the widget has a key that was deleted from `st.session_state`, then Streamlit will recreate the key using the current frontend value. This is because deleting a key from Session State will not revert the widget to a default value.
-3. The widget command will return the current value of the widget.
+1. Streamlit connects to the existing frontend and backend parts of the widget.
+2. If the widget's key was deleted from `st.session_state` on a previous run (after the widget command executed), Streamlit recreates the key using the current frontend value.
+3. However, if you delete a widget's key from `st.session_state` _before_ calling the widget command in the same script run, deleting the key removes the widget's stored backend value for that run. The widget command recreates the key with the widget's default value and returns that default value, while the existing frontend widget keeps displaying its previous value until the next interaction or rerun.
+4. Otherwise, the widget command returns the current value of the widget.
+
+<Note>
+
+Deleting a widget's key from `st.session_state` does not reset the frontend widget and can leave the backend and frontend temporarily out of sync. To programmatically reset or update a widget's value, assign the desired value to `st.session_state[key]` before the widget command runs (or inside a callback).
+
+</Note>
 
 ### Widget clean-up process
 

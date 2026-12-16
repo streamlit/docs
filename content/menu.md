@@ -663,6 +663,8 @@ site_menu:
     url: /develop/tutorials/chat-and-llm-apps/validate-and-edit-chat-responses
   - category: Develop / Tutorials / Chat and LLM apps / Add an AI analyst to a KPI dashboard
     url: /develop/tutorials/chat-and-llm-apps/ai-analyst-dashboard-panel
+  - category: Develop / Tutorials / Chat and LLM apps / Stream an answer with source citations
+    url: /develop/tutorials/chat-and-llm-apps/stream-cited-answers
   - category: Develop / Tutorials / Configuration and theming
     url: /develop/tutorials/configuration-and-theming
   - category: Develop / Tutorials / Configuration and theming / Share one brand theme across multiple apps
@@ -744,6 +746,8 @@ site_menu:
     url: /develop/tutorials/execution-flow/create-a-multiple-container-fragment
   - category: Develop / Tutorials / Execution flow / Start and stop a streaming fragment
     url: /develop/tutorials/execution-flow/start-and-stop-fragment-auto-reruns
+  - category: Develop / Tutorials / Execution flow / Speed up your app with parallel fragments
+    url: /develop/tutorials/execution-flow/run-fragments-in-parallel
   - category: Develop / Tutorials / Build custom components
     url: /develop/tutorials/custom-components
   - category: Develop / Tutorials / Build custom components / Create a component with Pure TypeScript

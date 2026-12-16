@@ -130,7 +130,7 @@ As the `secrets.toml` file above is not committed to GitHub, you need to pass it
 
 To connect to SQL Server _locally_ with Streamlit, you need to `pip install pyodbc`, in addition to the Microsoft ODBC driver you installed during the SQL Server installation.
 
-On _Streamlit Cloud_, we have built-in support for SQL Server. On popular demand, we directly added SQL Server tools including the ODBC drivers and the executables `sqlcmd` and `bcp` to the container image for Cloud apps, so you don't need to install them.
+On _Streamlit Cloud_, we have built-in support for SQL Server. On popular demand, we directly added SQL Server tools including **`ODBC Driver 17 for SQL Server`** and the executables `sqlcmd` and `bcp` to the container image for Cloud apps, so you don't need to install them. Make sure your connection string specifies `DRIVER={ODBC Driver 17 for SQL Server}` when deploying to Community Cloud.
 
 All you need to do is add the [`pyodbc`](https://github.com/mkleehammer/pyodbc) Python package to your `requirements.txt` file, and you're ready to go! 🎈
 
@@ -143,7 +143,7 @@ Replace `x.x.x` ☝️ with the version of pyodbc you want installed on Cloud.
 
 <Note>
 
-At this time, Streamlit Community Cloud does not support Azure Active Directory authentication. We will update this tutorial when we add support for Azure Active Directory.
+At this time, Streamlit Community Cloud does not support the `ActiveDirectoryInteractive` authentication type (which uses MFA), as Community Cloud cannot serve an MFA pop-up. However, non-interactive Microsoft Entra (formerly Azure Active Directory) authentication types, such as `ActiveDirectoryServicePrincipal` and `ActiveDirectoryPassword`, are supported.
 
 </Note>
 
@@ -155,9 +155,11 @@ Copy the code below to your Streamlit app and run it. Make sure to adapt `query`
 import streamlit as st
 import pyodbc
 
-# Initialize connection.
-# Uses st.cache_resource to only run once.
-@st.cache_resource
+# Initialize a session-scoped connection.
+# pyodbc connections are not thread-safe across concurrent sessions,
+# so scope="session" gives each session its own connection and
+# on_release closes it when the session ends.
+@st.cache_resource(scope="session", on_release=lambda conn: conn.close())
 def init_connection():
     return pyodbc.connect(
         "DRIVER={ODBC Driver 17 for SQL Server};SERVER="
@@ -175,18 +177,24 @@ conn = init_connection()
 # Perform query.
 # Uses st.cache_data to only rerun when the query changes or after 10 min.
 @st.cache_data(ttl=600)
-def run_query(query):
-    with conn.cursor() as cur:
+def run_query(_conn, query):
+    with _conn.cursor() as cur:
         cur.execute(query)
         return cur.fetchall()
 
-rows = run_query("SELECT * from mytable;")
+rows = run_query(conn, "SELECT * from mytable;")
 
 # Print results.
 for row in rows:
     st.write(f"{row[0]} has a :{row[1]}:")
 
 ```
+
+<Tip>
+
+Because `pyodbc` connections are not safe to share across concurrent threads, the example above uses `@st.cache_resource(scope="session", on_release=...)` (available in Streamlit 1.53.0 and later) so each user session gets its own connection. If you need shared connection pooling across sessions, you can also use [`st.connection(..., type="sql")`](/develop/api-reference/connections/st.connection) with SQLAlchemy (`mssql+pyodbc`).
+
+</Tip>
 
 See `st.cache_data` above? Without it, Streamlit would run the query every time the app reruns (e.g. on a widget interaction). With `st.cache_data`, it only runs when the query changes or after 10 minutes (that's what `ttl` is for). Watch out: If your database updates more frequently, you should adapt `ttl` or remove caching so viewers always see the latest data. Learn more in [Caching](/develop/concepts/architecture/caching).
 

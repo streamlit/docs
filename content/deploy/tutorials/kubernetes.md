@@ -78,9 +78,9 @@ trap stopRunningProcess EXIT TERM
 source ${VIRTUAL_ENV}/bin/activate
 
 streamlit run ${HOME}/app/streamlit_app.py &
-APP_ID=${!}
+APP_PID=${!}
 
-wait ${APP_ID}
+wait ${APP_PID}
 ```
 
 ### Create a Dockerfile
@@ -99,10 +99,10 @@ RUN pip3 install --no-cache-dir --upgrade \
     pip \
     virtualenv
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    software-properties-common \
-    git
+    git \
+    && rm -rf /var/lib/apt/lists/*
 
 USER appuser
 WORKDIR /home/appuser
