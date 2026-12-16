@@ -53,4 +53,12 @@ Open a context-aware AI analyst side drawer sharing the dashboard's active filte
 
 </RefCard>
 
+<RefCard href="/develop/tutorials/chat-and-llm-apps/stream-cited-answers">
+
+<h5>Stream an answer with source citations</h5>
+
+Stream a document Q&A answer with `st.write_stream` and attach expandable source citations to each turn in Session State.
+
+</RefCard>
+
 </TileContainer>

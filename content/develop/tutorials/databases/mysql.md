@@ -78,6 +78,12 @@ mysqlclient==x.x.x
 SQLAlchemy==x.x.x
 ```
 
+<Tip>
+
+`mysqlclient` requires native system build dependencies (such as `pkg-config` and MySQL client headers) on some environments. If you prefer a pure-Python driver with no system dependencies, install [`PyMySQL`](https://pymysql.readthedocs.io/) (`pymysql`) instead of `mysqlclient` and add `driver = "pymysql"` under `[connections.mysql]` in `.streamlit/secrets.toml`.
+
+</Tip>
+
 ## Write your Streamlit app
 
 Copy the code below to your Streamlit app and run it. Make sure to adapt `query` to use the name of your table.

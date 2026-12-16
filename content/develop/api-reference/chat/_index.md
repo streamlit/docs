@@ -70,3 +70,5 @@ st.write_stream(my_llm_stream)
 
 </RefCard>
 </TileContainer>
+
+For document Q&A and RAG apps, see how to [stream an answer with source citations](/develop/tutorials/chat-and-llm-apps/stream-cited-answers).
