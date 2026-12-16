@@ -129,7 +129,7 @@ class LogHub:
             return False
         future = asyncio.run_coroutine_threadsafe(
             sio.emit(
-                "command", {"action": action, **(payload or {})}, room="workers"
+                "command", {**(payload or {}), "action": action}, room="workers"
             ),
             loop,
         )
@@ -437,7 +437,7 @@ Socket.IO event handlers (`connect`, `disconnect`, `on_log`) execute on the ASGI
                return False
            future = asyncio.run_coroutine_threadsafe(
                sio.emit(
-                   "command", {"action": action, **(payload or {})}, room="workers"
+                   "command", {**(payload or {}), "action": action}, room="workers"
                ),
                loop,
            )
@@ -704,7 +704,7 @@ Create `worker.py` to simulate a backend service emitting logs over Socket.IO an
 
 In the walkthrough above, the browser reads new logs through Streamlit's `@st.fragment(run_every="1s")` loop — ideal when you want pure-Python native widgets like `st.dataframe` and `st.metric`.
 
-Because `asgi_app.py` mounts `/socket.io` on the **same origin and port** as your Streamlit app, you can also subscribe to `"log_event"` broadcasts directly from the browser using an inline [`st.components.v2.component`](/develop/api-reference/custom-components/st.components.v2.component). Register `_LIVE_LOG_VIEWER` once at module level in `streamlit_app.py`, and call it below (or in place of) `live_log_panel()`. New log lines appear in milliseconds with **zero Streamlit reruns** and no extra CORS setup:
+Because `asgi_app.py` mounts `/socket.io` on the **same origin and port** as your Streamlit app, you can also subscribe to `"log_event"` broadcasts directly from the browser using an inline [`st.components.v2.component`](/develop/api-reference/custom-components/st.components.v2.component). Register `_LIVE_LOG_VIEWER` once at module level in `streamlit_app.py`, and call it below `live_log_panel()` (or replace `live_log_panel()` and remove the `live_updates` toggle if you only want direct browser push). New log lines appear in milliseconds with **zero Streamlit reruns** and no extra CORS setup:
 
 ```python
 import streamlit as st
