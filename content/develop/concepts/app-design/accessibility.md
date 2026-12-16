@@ -1,41 +1,38 @@
 ---
 title: Accessibility and WCAG 2.2
 slug: /develop/concepts/design/accessibility
-description: Learn how Streamlit supports WCAG 2.2 Level A and AA accessibility, what the framework provides by default, what app authors must supply, and where to inspect the living command and theme audits.
+description: Learn how Streamlit approaches WCAG 2.2 Level A and AA accessibility, what the framework provides by default, what app authors must supply, and where to inspect the living command and theme audits.
 keywords: accessibility, a11y, WCAG, WCAG 2.2, Section 508, EN 301 549, alt text, screen reader, keyboard navigation, contrast, landmarks, skip link
 ---
 
 # Accessibility and WCAG 2.2
 
-Streamlit targets **WCAG 2.2 Level A and AA** across its commands, app shell, and default themes — the criteria commonly referenced by US Section 508 and EN 301 549. See the [command WCAG 2.2 inventory](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-wcag.md) for current per-command status.
+Streamlit targets **WCAG 2.2 Level A and AA** across its commands, app shell, and default themes — the criteria commonly referenced by US Section 508 and EN 301 549.
 
-Accessibility conformance is a shared responsibility and applies to the **app you ship**, not to the library on its own. Streamlit provides accessible primitives and theme defaults, while your app supplies meaningful text alternatives, clear labels, captions, and non-color encodings for your content.
+Accessibility conformance is a shared responsibility and applies to the **app you ship**, not to the library on its own. Streamlit maintains the detailed per-command and theme status directly in the `streamlit/streamlit` repository so it stays up to date with every release:
 
-## Built-in accessibility defaults
+- **[Command WCAG 2.2 inventory (`wiki/accessibility-wcag.md`)](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-wcag.md):** Per-command status for charts, media, embeds, tables, and dataframes, including known library gaps.
+- **[Theme and shell chrome inventory (`wiki/accessibility-theme.md`)](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md):** Default light/dark contrast floors, target-size measurements, and app-shell audits.
+
+## Built-in defaults
 
 Out of the box, Streamlit's app shell and native commands provide:
 
-- **Landmarks and bypass blocks:** A `<main>` landmark, a named page-navigation (`<nav>`) landmark when multipage navigation is shown, and a "**Skip to main content**" link for keyboard users.
-- **Keyboard operation and focus management:** Most native widgets — including `st.date_input`, `st.time_input`, `st.multiselect`, and top navigation — are keyboard-operable, with visible focus indicators and focus containment inside open [`st.dialog`](/develop/api-reference/execution-flow/st.dialog) modals and side drawers.
-- **Default AA text contrast:** Streamlit's default light and dark themes target WCAG AA text contrast for body text, secondary/muted UI text, links, and white labels on primary buttons when you keep the default colors (see exact contrast floors and measurements in [`wiki/accessibility-theme.md`](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md)).
-- **Target sizing and reduced motion:** Key shell controls (such as main-menu triggers, sidebar expand/collapse controls, and element toolbar actions) target WCAG AA minimum target sizes as tracked in [`wiki/accessibility-theme.md`](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md), and animations across modals, tabs, skeletons, and shimmer indicators respect `prefers-reduced-motion`.
+- **Landmarks and bypass blocks:** Semantic page landmarks and a "**Skip to main content**" link for keyboard users.
+- **Keyboard operation and focus management:** Keyboard support across native widgets, visible focus indicators, and focus containment inside open [`st.dialog`](/develop/api-reference/execution-flow/st.dialog) modals and side drawers.
+- **Accessible theme defaults and reduced motion:** Default light and dark themes designed around WCAG AA text contrast, plus `prefers-reduced-motion` support across animations.
 
-<Tip>
-
-Prefer native `st.*` commands over custom HTML, raw CSS chrome, or third-party widgets. Rebuilding headers, navigation, or inputs in raw HTML often removes keyboard, focus, and screen-reader behavior that Streamlit already provides.
-
-</Tip>
+Prefer native `st.*` commands over custom HTML or brittle CSS overrides — rebuilding navigation, headers, or inputs in raw HTML often drops keyboard and screen-reader support.
 
 ## Author checklist
 
-Even with accessible defaults, an app still fails an audit if author-supplied content lacks names, labels, or non-color cues. Apply these essentials in every app:
+An app's accessibility depends on author-supplied names, labels, and content:
 
-1. **Add keyword-only `alt=` to visual and data displays.** Pass a concise, plain-text `alt=` describing the takeaway or purpose (not `"Line chart"` or `"Image of..."`) on `st.image`, `st.pyplot`, charts, maps, `st.video`, `st.audio`, `st.iframe`, `st.pdf`, `st.table`, `st.dataframe`, and `st.data_editor`. On `st.echarts_chart`, `alt=` replaces ECharts' generated description, so keep it specific. Decorative `alt=""` is only for `st.image` and `st.pyplot`. Do not pass `alt=` to app-chrome commands like `st.logo`.
-2. **Give every input a real label.** Never pass `label=""` on input widgets, and don't rely on `help=` or `placeholder=` as a label substitute — use `label_visibility="collapsed"` or `"hidden"` when the surrounding UI already names the control. For icon-only buttons, pass `""` with a descriptive Material icon (`icon=":material/delete:"`). Name `st.chat_input` through its `placeholder`.
-3. **Set descriptive page titles.** Call `st.set_page_config(page_title=...)` so browser tabs don't fall back to a filename like `streamlit_app`. In multipage apps, prefer descriptive per-page `st.Page(..., title=...)` titles instead of one global `page_title`.
-4. **Don't rely on color alone.** Pair color with text, direct labels, or patterns in charts, metrics, and status indicators. For dense visual charts where screen-reader users need exact values, pair the chart with a concise, keyboard-accessible `st.table` summary (for example inside an expander).
-5. **Provide captions, transcripts, and on-page errors.** Pass `subtitles=` to `st.video` for non-YouTube videos with speech (or use captioned videos on YouTube), place a transcript nearby for essential `st.audio`, and show critical errors with [`st.error`](/develop/api-reference/status/st.error) rather than [`st.toast`](/develop/api-reference/status/st.toast) alone.
-6. **Check contrast when customizing themes.** Custom `.streamlit/config.toml` palettes and named Markdown colors can weaken default contrast; verify that body text, sidebar surfaces, and white primary-button labels maintain readable contrast.
+1. **Add keyword-only `alt=` to visual and data displays.** Pass a concise, plain-text takeaway or purpose (not `"Line chart"` or `"Image of..."`) on charts, maps, images, media, embeds, tables, dataframes, and data editors. On `st.echarts_chart`, `alt=` replaces ECharts' generated description, so keep it specific (and update it when filters change). Decorative `alt=""` is only for `st.image` and `st.pyplot`; omit `alt=` on `st.logo`.
+2. **Give every input a real label.** Never pass `label=""` on input widgets — use `label_visibility="collapsed"` or `"hidden"` when surrounding UI already names the control, and don't rely on `help=` or `placeholder=` as a substitute. For icon-only buttons, pass `""` with a descriptive Material icon (`icon=":material/delete:"`); name `st.chat_input` through its `placeholder`.
+3. **Set descriptive page titles.** Call `st.set_page_config(page_title=...)`, or set per-page `st.Page(..., title=...)` titles in multipage apps.
+4. **Don't rely on color alone.** Pair color with text, labels, or patterns, and pair dense visual charts with a concise `st.table` summary when screen-reader users need exact figures.
+5. **Provide captions, transcripts, on-page errors, and theme contrast.** Pass `subtitles=` to `st.video` for non-YouTube speech videos, place transcripts near essential `st.audio`, use on-page alerts like [`st.error`](/develop/api-reference/status/st.error) for critical failures rather than [`st.toast`](/develop/api-reference/status/st.toast) alone, and re-check contrast when customizing `.streamlit/config.toml` colors.
 
 ```python
 import pandas as pd
@@ -98,12 +95,3 @@ else:
             alt="Filtered quarterly revenue figures and target status",
         )
 ```
-
-## Living command and theme audits
-
-Streamlit maintains per-command and theme WCAG 2.2 A/AA scorecards — including known library gaps and exact contrast measurements — directly in the `streamlit/streamlit` repository:
-
-- **[Command WCAG 2.2 inventory (`wiki/accessibility-wcag.md`)](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-wcag.md):** Per-command matrix for charts, media, embeds, tables, dataframes, and data editors showing which criteria are met by the library, require author content, or have known library gaps.
-- **[Theme and shell chrome inventory (`wiki/accessibility-theme.md`)](https://github.com/streamlit/streamlit/blob/develop/wiki/accessibility-theme.md):** Default light/dark contrast floors, target-size measurements, and shared app-frame surface audits (header, sidebar, navigation, overlays, toolbars, and toasts).
-
-If you hit a known library gap listed in those inventories, use native alternatives (such as `st.error` instead of `st.toast` for critical messages, or `st.table` for compact accessible summaries) rather than brittle CSS overrides.
