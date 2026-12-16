@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "sitemap": "next-sitemap",
+    "test": "node --test scripts/*.test.mjs",
     "export": "next build",
     "offline-docs": "node ./scripts/build-offline-docs.js && node ./scripts/merge-pdfs.js",
     "prepare": "husky install"

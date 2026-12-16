@@ -181,6 +181,10 @@ export default {
             key: "X-Content-Type-Options",
             value: "nosniff",
           },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
         ],
       },
     ];
