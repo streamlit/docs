@@ -32,7 +32,7 @@ Even without adding any decorators or callbacks, a rerun does **not** reload the
   - **Tables (`st.dataframe`):** For in-browser tables, scrolling, sorting, column resizing, hiding, pinning, reordering, searching, copying cells, and CSV download run purely in the browser. In lazy mode (`lazy=True` or automatic for large compatible dataframes), scrolling and sorting make lightweight server requests without rerunning your app script (browser search and CSV download are unavailable in lazy mode).
   - **Charts:** Tooltips, legend toggles, ECharts `dataZoom` sliders and `visualMap` filters, and Altair/Vega-Lite linked brushing (with the default `on_select="ignore"`).
   - **Containers:** Switching `st.tabs`, toggling `st.expander`, and opening `st.popover` (all default to `on_change="ignore"`).
-  - **Input validation:** `required`, `min_value`, `max_value`, `max_chars`, `validate`, and `type="email"`/`"url"` reject invalid values in the browser before triggering a rerun.
+  - **Input validation:** Opt-in parameters like `required`, `min_value`, `max_value`, `max_chars`, `validate`, and `type="email"`/`"url"` reject invalid values in the browser before triggering a rerun (see [Validate input in the browser](/develop/concepts/design/performance#validate-input-in-the-browser)).
 
 ### What actually happens on an interaction
 
@@ -50,6 +50,7 @@ When an app grows beyond a simple script, combine a few built-in patterns to cac
 | Skip expensive queries, transforms, or model loads | [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data), [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) | Fast cache hit (`refresh_mode="background"` serves stale values for one extra `ttl` by default while refreshing; callers wait after hard expiry) |
 | Let users edit sliders or text inputs with **zero** reruns until they click a button | `on_change="ignore"` | Nothing until the next rerun (for example, an **Apply** button) |
 | Batch a group of inputs into one submission | [`st.form`](/develop/api-reference/execution-flow/st.form) | Nothing until `st.form_submit_button` is clicked |
+| Reject invalid input before it reaches Python | [Client-side validation](/develop/concepts/design/performance#validate-input-in-the-browser) (`required`, `min_value`/`max_value`, `validate`, `type="email"`/`"url"`) | Nothing when input is invalid (always validate sensitive inputs in Python too) |
 | Keep an interactive chart, table, or control panel self-contained | [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) | Only the fragment function |
 | Update one or more specific sections from an **outside** widget or button | `@st.fragment(key="...")` + `on_change=lambda: st.rerun("...")` | Only the callback and the named fragment(s) |
 | Skip work inside hidden tabs, expanders, or popovers | `on_change="rerun"` + `.open` | The surrounding script still runs, while expensive code guarded by `if container.open:` is skipped when closed |
