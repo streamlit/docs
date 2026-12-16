@@ -161,6 +161,10 @@ event = st.plotly_chart(
     fig,
     on_select="rerun"
 )
+event = st.pydeck_chart(
+    chart,
+    on_select="rerun"
+)
 event = st.vega_lite_chart(
     df,
     spec,

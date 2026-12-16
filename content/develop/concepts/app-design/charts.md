@@ -80,7 +80,7 @@ st.bar_chart(
 
 - Markdown isn't rendered in `alt`, so screen readers announce Markdown syntax literally.
 - On `st.echarts_chart`, `alt` replaces the description that ECharts generates from your data, so a vague name is worse than none.
-- Streamlit ignores a whitespace-only `alt` (the same as omitting it) and logs a warning. Empty `alt=""` marks decorative elements only on `st.image` and `st.pyplot`.
+- Streamlit ignores an empty or whitespace-only `alt` (the same as omitting it) and logs a warning, except for `alt=""` on `st.image` and `st.pyplot`, which marks decorative elements.
 
 ## Apache ECharts
 
@@ -180,10 +180,11 @@ for s in event.selection.selected:
 
 When groups don't share x values (for example, scatter points), keep one base dataset and add a derived dataset per group with `{"transform": {"type": "filter", "config": {"dimension": "app", "=": app}}}`, pointing each series at it with `datasetIndex` and setting `"name": app`. Map a selection back with the same filter in pandas: `df[df["app"] == s["series_name"]].iloc[s["data_indices"]]`.
 
-#### Range bars, Gantt charts, and forecast bands
+#### Range bars and Gantt charts
 
-- **Range bars on a category axis:** Stack a transparent bar at the low value under a visible bar as tall as the range, with `"stackStrategy": "all"`, so the data stays in `dataset.source`.
-- **Gantt charts and time-axis lanes:** Draw items as a `lines` series on `cartesian2d` with a wide, opaque line instead of an unsupported `custom` series. Put string lane names in a category `yAxis.data` (numbers are positions), and set `xAxis.min` and `xAxis.max`, because `lines` doesn't extend the axes and the chart stays empty otherwise:
+For range bars on a category axis, stack a transparent bar at the low value under a visible bar as tall as the range, with `"stackStrategy": "all"`, so the data stays in `dataset.source`.
+
+For Gantt charts and time-axis lanes, draw items as a `lines` series on `cartesian2d` with a wide, opaque line instead of an unsupported `custom` series. Put string lane names in a category `yAxis.data` (numbers are positions), and set `xAxis.min` and `xAxis.max`, because `lines` doesn't extend the axes and the chart stays empty otherwise:
 
 ```python
 import pandas as pd
@@ -222,7 +223,9 @@ st.echarts_chart(
 )
 ```
 
-- **Fan charts (forecast ranges):** ECharts can't fill between two lines directly. Stack a translucent area with the range width on a hidden line at the lower quantile instead of masking with a background-colored area, which breaks in dark mode. Add another pair with its own `stack` for a nested range:
+#### Forecast bands (fan charts)
+
+ECharts can't fill between two lines directly. Stack a translucent area with the range width on a hidden line at the lower quantile instead of masking with a background-colored area, which breaks in dark mode. Add another pair with its own `stack` for a nested range:
 
 ```python
 import pandas as pd
@@ -289,7 +292,7 @@ precipitation = df.groupby("weather", as_index=False)["precipitation"].sum()
 st.bar_chart(precipitation, x="weather", y="precipitation", alt="Total precipitation by weather type")
 ```
 
-Use clear axis labels instead of abbreviations or raw column names. Skip `x_label` and `y_label` when the column names are already readable:
+Use clear axis labels instead of abbreviations or raw column names. Skip `x_label` and `y_label` when the column names are already readable. For example, for a dataframe with `dt` and `rev` columns:
 
 ```python
 # Avoid: cryptic column names without labels
@@ -322,7 +325,7 @@ chart = (
         y=alt.Y("price:Q", title="Price (USD)"),
         tooltip=["date:T", alt.Tooltip("price:Q", format="$,.2f")],
     )
-    .properties(height=150)
+    .properties(width=180, height=150)
     .facet("symbol:N", columns=3)
 )
 st.altair_chart(chart, alt="Stock prices over time, one panel per company")
@@ -389,6 +392,7 @@ event = st.altair_chart(
     chart, on_select="rerun", key="weather_chart", alt="Daily precipitation in Seattle"
 )
 date_range = event.selection.brush  # {"date": [start, end]} once the user brushes
+st.write(date_range)
 ```
 
 - **ECharts needs selection keys in the spec.** `st.echarts_chart` has no `selection_mode` parameter. With `on_select` alone, the chart never returns a selection and Streamlit logs a warning.
