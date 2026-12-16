@@ -13,13 +13,13 @@ Publishing your Streamlit Component to [PyPI](https://pypi.org/) makes it easily
 
 <Note>
 
-For [static Streamlit Components](/develop/concepts/custom-components/intro#create-a-static-component), publishing a Python package to PyPI follows the same steps as the
+For [static Streamlit Components](/develop/concepts/custom-components/components-v1/intro#create-a-static-component), publishing a Python package to PyPI follows the same steps as the
 [core PyPI packaging instructions](https://packaging.python.org/tutorials/packaging-projects/). A static Component likely contains only Python code, so once you have your
 [setup.py](https://packaging.python.org/tutorials/packaging-projects/#creating-setup-py) file correct and
 [generate your distribution files](https://packaging.python.org/tutorials/packaging-projects/#generating-distribution-archives), you're ready to
 [upload to PyPI](https://packaging.python.org/tutorials/packaging-projects/#uploading-the-distribution-archives).
 
-[Bi-directional Streamlit Components](/develop/concepts/custom-components/intro#create-a-bi-directional-component) at minimum include both Python and JavaScript code, and as such, need a bit more preparation before they can be published on PyPI. The remainder of this page focuses on the bi-directional Component preparation process.
+[Bi-directional Streamlit Components](/develop/concepts/custom-components/components-v1/intro#create-a-bi-directional-component) at minimum include both Python and JavaScript code, and as such, need a bit more preparation before they can be published on PyPI. The remainder of this page focuses on the bi-directional Component preparation process.
 
 The preparation and build steps on this page are for components v1. If you built a [package-based v2 component](/develop/concepts/custom-components/components-v2/package-based), follow the build steps in [Publishing your package](/develop/concepts/custom-components/components-v2/package-based#publishing-your-package), and then continue with [Upload your wheel to PyPI](#upload-your-wheel-to-pypi).
 
@@ -100,10 +100,7 @@ Congratulations, you've created a publicly-available Streamlit Component!
 
 We'd love to help you share your Component with the Streamlit Community! To share it:
 
-1. If you host your code on GitHub, add the tag `streamlit-component`, so that it's listed in the [GitHub **streamlit-component** topic](https://github.com/topics/streamlit-component):
-
-   <Image caption="Add the streamlit-component tag to your GitHub repo" src="/images/component-tag.gif" />
-
+1. If you host your code on GitHub, add the tag `streamlit-component`, so that it's listed in the [GitHub **streamlit-component** topic](https://github.com/topics/streamlit-component).
 2. Post on the Streamlit Forum in [Show the Community!](https://discuss.streamlit.io/c/streamlit-examples/9). Use a post title similar to "New Component: `<your component name>`, a new way to do X".
 3. Add your component to the [Community Component Tracker](https://discuss.streamlit.io/t/streamlit-components-community-tracker/4634).
 4. Tweet us at [@streamlit](https://twitter.com/streamlit) so that we can retweet your announcement for you.

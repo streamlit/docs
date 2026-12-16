@@ -49,6 +49,7 @@ This page walks you through installing Streamlit locally using Anaconda Distribu
 7. Enter "streamlitenv" for the name of your environment.
 
 8. Click "**Create**."
+
 <div style={{ maxWidth: '50%', margin: 'auto' }}>
     <Image alt="Finalize your new conda environment" src="/images/get-started/Anaconda-Navigator-environment-3-name.png" />
 </div>
@@ -139,10 +140,8 @@ This page walks you through installing Streamlit locally using Anaconda Distribu
     ```
 
 26. In your browser, click "**Always rerun**" to instantly rerun your app whenever you save a change to your file.
-    ![Automatically rerun your app when your source file changes](/images/get-started/hello-world-6-always-rerun.png)
 
 27. Your app will update! Keep making changes and you will see your changes as soon as you save your file.
-    ![Your app updates when you resave your source file](/images/get-started/hello-world-7-updated-app.png)
 
 28. When you're done, you can stop your app with `Ctrl+C` in your terminal or just by closing your terminal.
 

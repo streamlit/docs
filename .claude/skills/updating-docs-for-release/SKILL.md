@@ -30,12 +30,12 @@ You need the release notes text. If the user hasn't provided them, ask them to r
 
 **Two files to update:**
 
-**`content/develop/quick-references/release-notes/_index.md`**
+**`content/develop/quick-reference/release-notes/_index.md`**
 
 - Replace the current `## **Version x.x.0 (latest)**` section with the new release
 - Keep the "Older versions" links section at the bottom unchanged
 
-**`content/develop/quick-references/release-notes/<year>.md`**
+**`content/develop/quick-reference/release-notes/<year>.md`**
 
 - Prepend the new version section above the previous latest release
 
@@ -227,7 +227,7 @@ for k in sorted(set(prev) & set(new)):
 "
 ```
 
-Do not edit historical yearly release-note pages. Search `content/` (skip `content/develop/quick-references/release-notes/` except the current version) plus `python/api-examples-source/`, `python/generate.py`, `content/menu.md`, and `content/develop/quick-references/api-cheat-sheet.md`.
+Do not edit historical yearly release-note pages. Search `content/` (skip `content/develop/quick-reference/release-notes/` except the current version) plus `python/api-examples-source/`, `python/generate.py`, `content/menu.md`, and `content/develop/quick-reference/api-cheat-sheet.md`.
 
 ### Deprecated (still in Streamlit)
 
@@ -264,9 +264,9 @@ For each relevant bullet, search for the command, parameter, config key, old wor
 - `content/develop/tutorials/`
 - `content/get-started/`
 - `content/deploy/`
-- `content/kb/` (knowledge base / FAQs)
+- `content/knowledge-base/` (knowledge base / FAQs)
 - Extra prose and examples on existing API pages (anything around `<Autofunction>`, not the generated docstring itself)
-- `content/develop/quick-references/api-cheat-sheet.md`
+- `content/develop/quick-reference/api-cheat-sheet.md`
 - `content/develop/concepts/app-testing/cheat-sheet.md` when the change affects `AppTest` or widget testing
 
 Do not edit historical yearly release-note pages.

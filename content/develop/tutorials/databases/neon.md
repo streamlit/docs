@@ -110,9 +110,7 @@ If you already have a Neon project that you want to use, you can [skip to the ne
    streamlit run streamlit_app.py
    ```
 
-   If everything worked out (and you used the example table we created above), your app should look like this:
-
-   ![Finished app screenshot](/images/databases/streamlit-app.png)
+   Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ## Connecting to a Neon database from Community Cloud
 

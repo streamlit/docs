@@ -54,7 +54,7 @@ If you already have a database that you want to use, you can [skip to the next s
 
    To execute the statements in a worksheet, select all the lines you want to execute by highlighting them with your mouse. Then, in the upper-right corner, click the play button (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>play_arrow</i>). Alternatively, if you want to execute everything in a worksheet, click the down arrow (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>expand_more</i>) next to the play button, and select "**Run All**".
 
-   <Image alt="AWS screenshot 1" src="/images/databases/snowflake-worksheet-execute.png" />
+   <Image alt="Executing SQL statements in a Snowflake worksheet" src="/images/databases/snowflake-worksheet-execute.png" />
 
    <Important>
 
@@ -64,7 +64,7 @@ If you already have a database that you want to use, you can [skip to the next s
 
 1. Optional: To view your new database, above the left navigation, select "**Databases**." Click the down arrows (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>expand_more</i>) to expand "PETS" → "PUBLIC" → "Tables" → "MYTABLE."
 
-   <Image alt="AWS screenshot 2" src="/images/databases/snowflake-database-new.png" />
+   <Image alt="Viewing the PETS database and MYTABLE in Snowflake" src="/images/databases/snowflake-database-new.png" />
 
 1. For your use in later steps, note down your role, warehouse, database, and schema. In the preceding screenshot, these are the following:
 
@@ -190,9 +190,7 @@ If you already have your connection configured using [Snowflake's connections fi
    streamlit run streamlit_app.py
    ```
 
-   If everything worked out (and you used the example table from the first section), your app should look like this:
-
-   ![Finished app screenshot](/images/databases/streamlit-app.png)
+   Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ### Use a Snowpark session
 
@@ -218,7 +216,7 @@ for row in df.itertuples():
 
 Because this example uses `.session()` instead of `.query()`, caching is added manually for better performance and efficiency.
 
-If everything worked out (and you used the example table from the first section), your app should look the same as the preceding screenshot.
+Running the app displays the same rows from the table.
 
 ## Connecting to Snowflake from Community Cloud
 

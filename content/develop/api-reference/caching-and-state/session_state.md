@@ -54,15 +54,13 @@ st.write(st.session_state)
 st.session_state
 ```
 
-Streamlit throws a handy exception if an uninitialized variable is accessed:
+Streamlit throws a `KeyError` exception if an uninitialized variable is accessed:
 
 ```python
 st.write(st.session_state['value'])
 
-# Throws an exception!
+# Throws a KeyError: 'st.session_state has no key "value". Did you forget to initialize it?'
 ```
-
-![state-uninitialized-exception](/images/state_uninitialized_exception.png)
 
 ### Delete items
 
@@ -197,11 +195,9 @@ import streamlit as st
 def unserializable_data():
 		return lambda x: x
 
-#👇 results in an exception when enforceSerializableSessionState is on
+#👇 results in an UnserializableSessionStateError when enforceSerializableSessionState is on
 st.session_state.unserializable = unserializable_data()
 ```
-
-<Image alt="UnserializableSessionStateError" src="/images/unserializable-session-state-error.png" clean />
 
 <Warning>
 
@@ -223,10 +219,8 @@ When `runner.enforceSerializableSessionState` is set to `true`, Session State im
 
   st.session_state.my_slider = 7
 
-  # Throws an exception!
+  # Throws a StreamlitAPIException!
   ```
-
-  ![state-modified-instantiated-exception](/images/state_modified_instantiated_exception.png)
 
 - Setting the widget state via the Session State API and using the `value` parameter in the widget declaration is not recommended. The first time this happens, Streamlit logs a warning in the terminal where you ran your app. For example:
 
@@ -246,9 +240,7 @@ When `runner.enforceSerializableSessionState` is set to `true`, Session State im
 
   st.button('My button', key='my_button')
 
-  # Throws an exception!
+  # Throws a StreamlitAPIException!
   ```
-
-  ![state-button-exception](/images/state_button_exception.png)
 
 <GitHubIssuesHint label="feature:st.session_state" name="st.session_state" />

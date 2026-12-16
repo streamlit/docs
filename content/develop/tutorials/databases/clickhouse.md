@@ -111,9 +111,7 @@ Run your app:
 streamlit run streamlit_app.py
 ```
 
-With the sample data above, your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ## Connect from Streamlit Community Cloud
 

@@ -22,43 +22,24 @@ to [skip to the next step](#enable-the-google-cloud-storage-api).
 
 First, [sign up for Google Cloud Platform](https://console.cloud.google.com/) or log in. Go to the [Google Cloud Storage console](https://console.cloud.google.com/storage/) and create a new bucket.
 
-<Flex>
-<Image alt="GCS screenshot 1" src="/images/databases/gcs-1.png" />
-<Image alt="GCS screenshot 2" src="/images/databases/gcs-2.png" />
-</Flex>
+Navigate to the upload section of your new bucket and upload a CSV file named `myfile.csv` with the following example data:
 
-Navigate to the upload section of your new bucket:
-
-<Flex>
-<Image alt="GCS screenshot 3" src="/images/databases/gcs-3.png" />
-<Image alt="GCS screenshot 4" src="/images/databases/gcs-4.png" />
-</Flex>
-
-And upload the following CSV file, which contains some example data:
-
-<Download href="/images/databases/myfile.csv">myfile.csv</Download>
+```csv filename="myfile.csv"
+Owner,Pet
+Mary,dog
+John,cat
+Robert,bird
+```
 
 ## Enable the Google Cloud Storage API
 
 The Google Cloud Storage API is [enabled by default](https://cloud.google.com/service-usage/docs/enabled-service#default) when you create a project through the Google Cloud Console or CLI. Feel free to [skip to the next step](#create-a-service-account-and-key-file).
 
-If you do need to enable the API for programmatic access in your project, head over to the [APIs & Services dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked). Search for the Cloud Storage API and enable it. The screenshot below has a blue "Manage" button and indicates the "API is enabled" which means no further action needs to be taken. This is very likely what you have since the API is enabled by default. However, if that is not what you see and you have an "Enable" button, you'll need to enable the API:
-
-<Flex>
-<Image alt="GCS screenshot 5" src="/images/databases/gcs-5.png" />
-<Image alt="GCS screenshot 6" src="/images/databases/gcs-6.png" />
-<Image alt="GCS screenshot 7" src="/images/databases/gcs-7.png" />
-</Flex>
+If you do need to enable the API for programmatic access in your project, head over to the [APIs & Services dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked), search for the Cloud Storage API, and enable it if it is not already enabled.
 
 ## Create a service account and key file
 
-To use the Google Cloud Storage API from Streamlit, you need a Google Cloud Platform service account (a special type for programmatic data access). Go to the Service Accounts page and create an account with <b>Viewer</b> permission.
-
-<Flex>
-<Image alt="GCS screenshot 8" src="/images/databases/gcs-8.png" />
-<Image alt="GCS screenshot 9" src="/images/databases/gcs-9.png" />
-<Image alt="GCS screenshot 10" src="/images/databases/gcs-10.png" />
-</Flex>
+To use the Google Cloud Storage API from Streamlit, you need a Google Cloud Platform service account (a special type for programmatic data access). Go to the [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page and create an account with **Viewer** permission.
 
 <Note>
 
@@ -67,13 +48,7 @@ admin of your Google Cloud project for help.
 
 </Note>
 
-After clicking **DONE**, you should be back on the service accounts overview. Create a JSON key file for the new account and download it:
-
-<Flex>
-<Image alt="GCS screenshot 11" src="/images/databases/gcs-11.png" />
-<Image alt="GCS screenshot 12" src="/images/databases/gcs-12.png" />
-<Image alt="GCS screenshot 13" src="/images/databases/gcs-13.png" />
-</Flex>
+After clicking **DONE**, open the new service account from the overview, go to the **Keys** tab, create a JSON key file, and download it.
 
 ## Add the key to your local app secrets
 
@@ -104,8 +79,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 ## Copy your app secrets to the cloud
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
-
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
 
 ## Add FilesConnection and gcsfs to your requirements file
 
@@ -139,6 +112,4 @@ for row in df.itertuples():
 
 See `st.connection` above? This handles secrets retrieval, setup, result caching and retries. By default, `read()` results are cached without expiring. In this case, we set `ttl=600` to ensure the file contents is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example file given above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).

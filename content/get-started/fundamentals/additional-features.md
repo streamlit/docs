@@ -111,7 +111,7 @@ st.sidebar.markdown("# Page 3 🎉")
 
 Now run `streamlit run streamlit_app.py` and view your shiny new multipage app! The navigation menu will automatically appear, allowing users to switch between pages.
 
-<Image src="/images/mpa-v2-main-concepts.gif" />
+<Image alt="Switching between pages in a multipage Streamlit app" src="/images/mpa-v2-main-concepts.webp" />
 
 Our documentation on [Multipage apps](/develop/concepts/multipage-apps) teaches you how to add pages to your app, including how to define pages, structure and run multipage apps, and navigate between pages. Once you understand the basics, [create your first multipage app](/get-started/tutorials/create-a-multipage-app)!
 
@@ -129,7 +129,7 @@ Your apps can also serve AI agents. When you turn on the experimental agent API,
 
 ## Custom components
 
-If you can't find the right component within the Streamlit library, try out custom components to extend Streamlit's built-in functionality. Explore and browse through popular, community-created components in the [Components gallery](https://streamlit.io/components). If you dabble in frontend development, you can build your own custom component with Streamlit's [components API](/develop/concepts/custom-components/intro).
+If you can't find the right component within the Streamlit library, try out custom components to extend Streamlit's built-in functionality. Explore and browse through popular, community-created components in the [Components gallery](https://streamlit.io/components). If you dabble in frontend development, you can build your own custom component with Streamlit's [components API](/develop/concepts/custom-components/components-v1/intro).
 
 ## Static file serving
 

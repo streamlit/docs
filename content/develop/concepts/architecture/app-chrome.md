@@ -36,29 +36,9 @@ You can easily make screen recordings right from your app! Screen recording is s
 2. Click "**Record screen**."
 3. If you want to record audio through your microphone, check "**Also record audio**."
 4. Click "**Start recording**." (You may be prompted by your OS to permit your browser to record your screen or use your microphone.)
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-record-2.png" alt="Record" />
-</div>
-
 5. Select which tab, window, or monitor you want to record from the listed options. The interface will vary depending on your browser.
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-record-3.png" alt="Record" />
-</div>
-
 6. Click "**Share**."
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-record-4.png" alt="Record" />
-</div>
-
 7. While recording, you will see a red circle on your app's tab and on the app menu icon. If you want to cancel the recording, click "**Stop sharing**" at the bottom of your app.
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-record-5.png" alt="Record" />
-</div>
-
 8. When you are done recording, press "**Esc**" on your keyboard or click "**Stop recording**" from your app's menu.
 9. Follow your browser's instructions to save your recording. Your saved recording will be available where your browser saves downloads.
 
@@ -91,24 +71,8 @@ Reset your app's cache by clicking "**Clear cache**" from the app's menu or by p
 If you are running an app locally from within a git repo, you can deploy your app to Streamlit Community Cloud in a few easy clicks! Make sure your work has been pushed to your online GitHub repository before beginning. For the greatest convenience, make sure you have already created your [Community Cloud account](/deploy/streamlit-community-cloud/get-started/create-your-account) and are signed in.
 
 1. Click "**Deploy**" next to the app menu icon (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>more_vert</i>).
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-deploy.png" alt="Settings" />
-</div>
-
 2. Click "**Deploy now**."
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/app-menu-deploy-1.png" alt="Settings" />
-</div>
-
 3. You will be taken to Community Cloud's "Deploy an app" page. Your app's repository, branch, and file name will be prefilled to match your current app! Learn more about [deploying an app](/deploy/streamlit-community-cloud/deploy-your-app) on Streamlit Community Cloud.
-
-The whole process looks like this:
-
-<div style={{ maxWidth: '90%', margin: '0 2em 0 2em' }}>
-    <Image src="/images/app-menu/deploy-from-local.gif" alt="Settings" />
-</div>
 
 ## Customize the menu
 

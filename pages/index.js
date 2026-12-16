@@ -26,12 +26,13 @@ import Button from "../components/blocks/button";
 import InlineCallout from "../components/blocks/inlineCallout";
 import NoteSplit from "../components/blocks/noteSplit";
 
-import { attributes } from "../content/index.md";
-
 import styles from "../components/layouts/container.module.css";
 
+const HOME_DESCRIPTION =
+  "Streamlit is the open-source Python framework for data apps and dashboards, made for people and agents, in code your team can read.";
+
 export default function Home({ window, menu }) {
-  let { description } = attributes;
+  const description = HOME_DESCRIPTION;
 
   return (
     <Layout window={window}>

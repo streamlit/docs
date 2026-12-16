@@ -28,18 +28,11 @@ to [skip to the next step](#create-personal-access-tokens).
 
 For simplicity, we are using the cloud version of Tableau here but this guide works equally well for self-hosted deployments. First, sign up for [Tableau Online](https://www.tableau.com/products/cloud-bi) or log in. Create a workbook or run one of the example workbooks under "Dashboard Starters".
 
-![Tableau screenshot 1](/images/databases/tableau-1.png)
-
 ## Create personal access tokens
 
 While the Tableau API allows authentication via username and password, you should use [personal access tokens](https://help.tableau.com/current/server/en-us/security_personal_access_tokens.htm) for a production app.
 
-Go to your [Tableau Online homepage](https://online.tableau.com/), create an access token and note down the token name and secret.
-
-<Flex>
-<Image alt="Tableau screenshot 2" src="/images/databases/tableau-2.png" />
-<Image alt="Tableau screenshot 3" src="/images/databases/tableau-3.png" />
-</Flex>
+Go to your [Tableau Online homepage](https://online.tableau.com/), open your account settings, create an access token, and note down the token name and secret.
 
 <Note>
 
@@ -71,8 +64,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
 
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
-
 ## Add tableauserverclient to your requirements file
 
 Add the [tableauserverclient](https://tableau.github.io/server-client-python/#) package to your `requirements.txt` file, preferably pinning its version (replace `x.x.x` with the version you want installed):
@@ -95,7 +86,6 @@ import pandas as pd
 import streamlit as st
 import tableauserverclient as TSC
 
-
 # Set up connection.
 tableau_auth = TSC.PersonalAccessTokenAuth(
     st.secrets["tableau"]["token_name"],
@@ -103,7 +93,6 @@ tableau_auth = TSC.PersonalAccessTokenAuth(
     st.secrets["tableau"]["site_id"],
 )
 server = TSC.Server(st.secrets["tableau"]["server_url"], use_server_version=True)
-
 
 # Get various data.
 # Explore the tableauserverclient library for more options.
@@ -133,7 +122,6 @@ def run_query():
 
 workbooks_names, views_names, view_name, view_image, view_csv = run_query()
 
-
 # Print results.
 st.subheader("📓 Workbooks")
 st.write("Found the following workbooks:", ", ".join(workbooks_names))
@@ -155,6 +143,4 @@ st.write(pd.read_csv(StringIO(view_csv)))
 
 See `st.cache_data` above? Without it, Streamlit would run the query every time the app reruns (e.g. on a widget interaction). With `st.cache_data`, it only runs when the query changes or after 10 minutes (that's what `ttl` is for). Watch out: If your database updates more frequently, you should adapt `ttl` or remove caching so viewers always see the latest data. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out, your app should look like this (can differ based on your workbooks):
-
-![Tableau screenshot 4](/images/databases/tableau-4.png)
+Running the app displays your Tableau workbooks, views, preview image, and CSV data.

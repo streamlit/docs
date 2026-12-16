@@ -528,14 +528,6 @@ site_menu:
     url: /develop/api-reference/caching-and-state/st.cache_data
   - category: Develop / API reference / Caching and state / st.cache_resource
     url: /develop/api-reference/caching-and-state/st.cache_resource
-  - category: Develop / API reference / Caching and state / st.experimental_memo
-    url: /develop/api-reference/caching-and-state/st.experimental_memo
-    isDeprecated: true
-    visible: false
-  - category: Develop / API reference / Caching and state / st.experimental_singleton
-    url: /develop/api-reference/caching-and-state/st.experimental_singleton
-    isDeprecated: true
-    visible: false
   - category: Develop / API reference / Caching and state / st.session_state
     url: /develop/api-reference/caching-and-state/st.session_state
   - category: Develop / API reference / Caching and state / BROWSER
@@ -986,12 +978,6 @@ site_menu:
     visible: false
   - category: Knowledge base / Deployment issues / Argh. This app has gone over its resource limits
     url: /knowledge-base/deploy/resource-limits
-    visible: false
-  - category: Knowledge base / Deployment issues / How do I share apps with viewers outside my organization?
-    url: /knowledge-base/deploy/share-apps-with-viewers-outside-organization
-    visible: false
-  - category: Knowledge base / Deployment issues / Upgrade the Streamlit version of your app on Streamlit Community Cloud
-    url: /knowledge-base/deploy/upgrade-streamlit-version-on-streamlit-cloud
     visible: false
   - category: Knowledge base / Deployment issues / Huh. This is isn't supposed to happen message after trying to log in
     url: /knowledge-base/deploy/huh-this-isnt-supposed-to-happen-message-after-trying-to-log-in

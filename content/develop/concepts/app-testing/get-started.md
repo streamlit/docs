@@ -107,7 +107,15 @@ Assertions are the heart of tests. When the assertion is true, the test passes. 
 
 The test should execute successfully. Your terminal should show something like this:
 
-![A successfully completed test using pytest](/images/app-testing-pytest-intro.png)
+```text
+$ pytest
+========================= test session starts ==========================
+collected 1 item
+
+tests/test_app.py .                                              [100%]
+
+========================== 1 passed in 0.67s ===========================
+```
 
 By executing `pytest` at the root of your project directory, all Python files with the test prefix (`test_<name>.py`) will be scanned for test functions. Within each test file, each function with the test prefix will be executed as a test. `pytest` then counts successes and itemizes failures. You can also direct `pytest` to only scan your testing directory. For example, from the root of your project directory, execute:
 

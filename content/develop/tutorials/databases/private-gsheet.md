@@ -33,50 +33,25 @@ Create a spreadsheet with this example data.
 
 </div>
 
-![Google sheet screenshot](/images/databases/private-gsheet-1.png)
-
 ## Enable the Sheets API
 
-Programmatic access to Google Sheets is controlled through [Google Cloud Platform](https://cloud.google.com/). Create an account or sign in and head over to the [**APIs & Services** dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked). As shown below, search for the Sheets API and enable it:
-
-<Flex>
-<Image alt="GCP screenshot 1" src="/images/databases/private-gsheet-2.png" />
-<Image alt="GCP screenshot 2" src="/images/databases/private-gsheet-3.png" />
-<Image alt="GCP screenshot 3" src="/images/databases/private-gsheet-4.png" />
-</Flex>
+Programmatic access to Google Sheets is controlled through [Google Cloud Platform](https://cloud.google.com/). Create an account or sign in, head over to the [**APIs & Services** dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked), search for the Sheets API, and enable it.
 
 ## Create a service account & key file
 
-To use the Sheets API from Streamlit Community Cloud, you need a Google Cloud Platform service account (a special account type for programmatic data access). Go to the [**Service Accounts** page](https://console.cloud.google.com/iam-admin/serviceaccounts) and create an account with the **Viewer** permission (this will let the account access data but not change it):
-
-<Flex>
-<Image alt="GCP screenshot 5" src="/images/databases/private-gsheet-5.png" />
-<Image alt="GCP screenshot 6" src="/images/databases/private-gsheet-6.png" />
-<Image alt="GCP screenshot 7" src="/images/databases/private-gsheet-7.png" />
-</Flex>
+To use the Sheets API from Streamlit Community Cloud, you need a Google Cloud Platform service account (a special account type for programmatic data access). Go to the [**Service Accounts** page](https://console.cloud.google.com/iam-admin/serviceaccounts) and create an account with the **Viewer** permission (this will let the account access data but not change it).
 
 <Note>
 
-The button "**CREATE SERVICE ACCOUNT**" is gray, you don't have the correct permissions. Ask the admin of your Google Cloud project for help.
+If the button "**CREATE SERVICE ACCOUNT**" is gray, you don't have the correct permissions. Ask the admin of your Google Cloud project for help.
 
 </Note>
 
-After clicking "**DONE**", you should be back on the service accounts overview. First, note down the email address of the account you just created (**important for next step!**). Then, create a JSON key file for the new account and download it:
-
-<Flex>
-<Image alt="GCP screenshot 8" src="/images/databases/private-gsheet-8.png" />
-<Image alt="GCP screenshot 9" src="/images/databases/private-gsheet-9.png" />
-<Image alt="GCP screenshot 10" src="/images/databases/private-gsheet-10.png" />
-</Flex>
+After clicking "**DONE**", note down the email address of the service account you just created (**important for the next step!**). Then open the account, go to the **Keys** tab, create a JSON key file, and download it.
 
 ## Share the Google Sheet with the service account
 
-By default, the service account you just created cannot access your Google Sheet. To give it access, click on the "**Share**" button in the Google Sheet, add the email of the service account (noted down in step 2), and choose the correct permission (if you just want to read the data, "**Viewer**" is enough):
-
-<Flex>
-<Image alt="GCP screenshot 11" src="/images/databases/private-gsheet-11.png" />
-<Image alt="GCP screenshot 12" src="/images/databases/private-gsheet-12.png" />
-</Flex>
+By default, the service account you just created cannot access your Google Sheet. To give it access, click on the "**Share**" button in the Google Sheet, add the email of the service account (noted down in the previous step), and choose the correct permission (if you just want to read the data, "**Viewer**" is enough).
 
 ## Add the key file to your local app secrets
 
@@ -140,9 +115,7 @@ df = conn.read(
 
 In this case, we set `ttl="10m"` to ensure the query result is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching). We've declared optional parameters `usecols=[0,1]` and `nrows=3` for `pandas` to use under the hood.
 
-If everything worked out (and you used the example table we created above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ## Connecting to a Google Sheet from Community Cloud
 

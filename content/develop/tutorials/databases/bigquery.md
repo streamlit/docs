@@ -26,23 +26,11 @@ For this example, we will use one of the [sample datasets](https://cloud.google.
 
 ## Enable the BigQuery API
 
-Programmatic access to BigQuery is controlled through [Google Cloud Platform](https://cloud.google.com). Create an account or sign in and head over to the [APIs & Services dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked). As shown below, search for the BigQuery API and enable it:
-
-<Flex>
-<Image alt="Bigquery screenshot 1" src="/images/databases/big-query-1.png" />
-<Image alt="Bigquery screenshot 2" src="/images/databases/big-query-2.png" />
-<Image alt="Bigquery screenshot 3" src="/images/databases/big-query-3.png" />
-</Flex>
+Programmatic access to BigQuery is controlled through [Google Cloud Platform](https://cloud.google.com). Create an account or sign in, head over to the [APIs & Services dashboard](https://console.cloud.google.com/apis/dashboard) (select or create a project if asked), search for the BigQuery API, and enable it.
 
 ## Create a service account & key file
 
-To use the BigQuery API from Streamlit Community Cloud, you need a Google Cloud Platform service account (a special account type for programmatic data access). Go to the [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page and create an account with the **Viewer** permission (this will let the account access data but not change it):
-
-<Flex>
-<Image alt="Bigquery screenshot 4" src="/images/databases/big-query-4.png" />
-<Image alt="Bigquery screenshot 5" src="/images/databases/big-query-5.png" />
-<Image alt="Bigquery screenshot 6" src="/images/databases/big-query-6.png" />
-</Flex>
+To use the BigQuery API from Streamlit Community Cloud, you need a Google Cloud Platform service account (a special account type for programmatic data access). Go to the [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page and create an account with the **Viewer** permission (this will let the account access data but not change it).
 
 <Note>
 
@@ -51,13 +39,7 @@ admin of your Google Cloud project for help.
 
 </Note>
 
-After clicking **DONE**, you should be back on the service accounts overview. Create a JSON key file for the new account and download it:
-
-<Flex>
-<Image alt="Bigquery screenshot 7" src="/images/databases/big-query-7.png" />
-<Image alt="Bigquery screenshot 8" src="/images/databases/big-query-8.png" />
-<Image alt="Bigquery screenshot 9" src="/images/databases/big-query-9.png" />
-</Flex>
+After clicking **DONE**, open the new service account from the overview, go to the **Keys** tab, create a JSON key file, and download it.
 
 ## Add the key file to your local app secrets
 
@@ -90,8 +72,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 ## Copy your app secrets to the cloud
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
-
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
 
 ## Add google-cloud-bigquery to your requirements file
 
@@ -141,6 +121,4 @@ See `st.cache_data` above? Without it, Streamlit would run the query every time 
 
 Alternatively, you can use pandas to read from BigQuery right into a dataframe! Follow all the above steps, install the [pandas-gbq](https://pandas-gbq.readthedocs.io/en/latest/index.html) library (don't forget to add `pandas-gbq` to `requirements.txt`!), and call `pandas_gbq.read_gbq(query, credentials=credentials)` after you `import pandas_gbq`. More info [in the pandas-gbq docs](https://pandas-gbq.readthedocs.io/en/latest/reading.html).
 
-If everything worked out (and you used the sample table), your app should look like this:
-
-![Final app screenshot](/images/databases/big-query-10.png)
+Running the app displays ten words from the Shakespeare sample table.
