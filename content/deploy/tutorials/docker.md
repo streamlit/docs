@@ -196,7 +196,7 @@ Let’s walk through each line of the Dockerfile :
 
    <Tip>
 
-   For production containers, install `streamlit[performance]` (which adds `uvloop` and `httptools`) for faster HTTP and event-loop handling. If you plan to run multiple replicas behind a load balancer, enable cookie-based sticky sessions and set a shared `STREAMLIT_SERVER_COOKIE_SECRET` across replicas. See [Scaling and production deployment](/deploy/concepts/production-scaling).
+   For production containers, install `streamlit[performance]` (which adds `uvloop` and `httptools`) for faster HTTP and event-loop handling. If you plan to run multiple replicas behind a load balancer, enable cookie-based sticky sessions and share your cookie secret across replicas (`auth.cookie_secret` when using `st.login`, and `STREAMLIT_SERVER_COOKIE_SECRET` for other signed cookies). See [Scaling and production deployment](/deploy/concepts/production-scaling).
 
    </Tip>
 

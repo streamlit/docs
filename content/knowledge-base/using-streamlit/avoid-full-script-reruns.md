@@ -11,12 +11,12 @@ keywords: rerun, full script rerun, top to bottom, always rerun, frontend messag
 
 ## What Streamlit optimizes automatically
 
-Even without adding any decorators or callbacks, an interaction does **not** reload the browser page or re-send every element:
+Even without adding any decorators or callbacks, an interaction does **not** reload the browser page or re-send every large payload:
 
-- **Incremental UI updates:** Streamlit sends delta updates over WebSocket and patches only the elements that changed in the browser. Keyed elements (like dataframes and charts) keep their state and scroll position.
-- **Frontend message cache:** Large unchanged elements (such as dataframes and charts) are hashed and cached in the browser. When a rerun emits an unchanged element, Streamlit sends a small hash reference instead of re-transmitting the payload over the WebSocket.
-- **Interrupted stale runs (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) cancels an in-flight script run as soon as a new interaction arrives instead of queuing old runs behind each other.
-- **Client-side interactions with zero Python reruns:** Dataframe sorting, scrolling (including lazy viewport loading), search, column resizing/pinning, and CSV download; chart tooltips, legend toggles, ECharts `dataZoom`, and Altair linked brushing; switching `st.tabs` or toggling `st.expander`/`st.popover` (default `on_change="ignore"`); and browser-side input validation (`required`, `min_value`, `validate`) all run without calling Python.
+- **In-place UI updates:** Streamlit sends delta messages over WebSocket and updates the existing page in place without reloading the browser. Elements whose identity stays the same (such as widgets and elements with a stable `key`) preserve their state.
+- **Frontend message cache:** While small unchanged messages are re-sent, eligible large elements (such as large dataframes and charts) are hashed and cached in the browser. When a rerun emits the same cached element, Streamlit sends a small hash reference instead of re-transmitting the payload over the WebSocket.
+- **Fast reruns (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) starts a new full-script run immediately when a new interaction arrives and requests cooperative cancellation of the previous runner (blocking external calls like database queries may still finish in the background).
+- **Interactions that avoid rerunning your script:** In-browser `st.dataframe` sorting, scrolling, search, column resizing/pinning, and CSV download (and lazy-mode scrolling/sorting, which makes lightweight server requests without rerunning your script); chart tooltips, legend toggles, ECharts `dataZoom`, and Altair linked brushing (with default `on_select="ignore"`); switching `st.tabs` or toggling `st.expander`/`st.popover` (default `on_change="ignore"`); and browser-side input validation (`required`, `min_value`, `validate`) all avoid full app script reruns.
 
 ## Built-in controls used in production apps
 

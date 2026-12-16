@@ -66,7 +66,7 @@ with right:
 - **Partial and targeted reruns.** When people interact with a widget inside a [fragment](/develop/concepts/architecture/fragments), only that fragment reruns. A widget callback can also rerun one or more named fragments (`st.rerun("key")`) without touching the rest of the page.
 - **Apply several filters at once.** With `on_change="ignore"`, a widget updates in the browser without rerunning the app, so people can adjust several filters and apply them with one button. Your script receives the values on that rerun. Use [`st.form`](/develop/api-reference/execution-flow/st.form) to batch several inputs into one rerun. Either way, heavy queries run once.
 - **Live data.** Use `@st.fragment(run_every="30s")` to refresh one section of a page on a schedule, without rerunning the rest.
-- **Automatic browser optimizations.** Everyday interactions like dataframe sorting/scrolling, chart zoom/tooltips, and tab switching run in the browser with zero Python reruns, and Streamlit deduplicates unchanged large payloads via its frontend message cache. See [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
+- **Automatic optimizations.** Everyday interactions like in-browser dataframe sorting/scrolling, chart zoom/tooltips, and tab switching happen without rerunning your script, and Streamlit deduplicates eligible large unchanged payloads via its frontend message cache. See [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
 ## Rich interactions
 

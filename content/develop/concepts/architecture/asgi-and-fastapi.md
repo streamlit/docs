@@ -111,7 +111,7 @@ User middleware runs before Streamlit's internal middleware (which already handl
 
 `st.App` also lets you centralize production hooks outside your page scripts:
 
-- **Error monitoring (`on_script_error`):** Capture uncaught exceptions from script runs and widget callbacks in tools like Sentry or Datadog, and optionally render custom fallback UI by returning `True`:
+- **Error monitoring (`on_script_error`):** Capture uncaught exceptions from script runs and widget callbacks in tools like Sentry or Datadog. Returning `True` suppresses Streamlit's default exception display, so render any custom fallback UI (such as `st.error(...)`) inside the callback before returning `True`:
 
   ```python
   import sentry_sdk

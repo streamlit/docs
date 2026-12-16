@@ -87,7 +87,7 @@ if result := st.session_state.get("job_result"):
     st.success(result)
 ```
 
-For multi-replica deployments or jobs that must survive container restarts, submit work to an external worker queue (such as Celery, RQ, Dramatiq, or an asynchronous warehouse query) and store the job ID in `st.session_state` instead of using an in-process `ThreadPoolExecutor`. For real-time event streaming from external workers without polling, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
+For multi-replica deployments or jobs that must survive container restarts, submit work to an external worker queue (such as Celery, RQ, Dramatiq, or an asynchronous warehouse query) instead of using an in-process `ThreadPoolExecutor`. While the external job itself survives restarts, any job ID stored only in `st.session_state` does not—persist job IDs (and user ownership) in a database, Redis, or URL query parameters if users need to reconnect to running jobs after a restart or page reload. For real-time event streaming from external workers without polling, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 
 ## Threads created by Streamlit
 

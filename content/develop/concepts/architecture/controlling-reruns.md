@@ -19,23 +19,23 @@ In practice, production Streamlit apps rarely recompute or redraw the entire pag
 
 ## What Streamlit optimizes automatically
 
-Even without adding any decorators or callbacks, a rerun does **not** reload the browser page or re-send every element from scratch:
+Even without adding any decorators or callbacks, a rerun does **not** reload the browser page or re-send every large payload from scratch:
 
-- **Incremental UI updates (no page reload):** Streamlit sends delta messages over a persistent WebSocket connection and patches only the elements that changed in the browser. Widgets and stateful elements (like dataframes and charts with a `key`) update in place and keep their state and scroll position.
-- **Frontend message cache:** Large unchanged elements—such as dataframes and charts—are hashed and cached in the browser. If a rerun emits the same element again, Streamlit sends a lightweight hash reference instead of re-transmitting the payload over the WebSocket.
-- **Interrupted stale runs (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) immediately cancels an in-flight script run when a new interaction arrives instead of queuing old runs behind each other.
-- **Client-side interactions with zero Python reruns:** Many everyday interactions happen entirely in the browser without calling Python at all:
-  - **Tables (`st.dataframe`):** scrolling (including server-side lazy viewport fetching), sorting, column resizing, hiding, pinning, reordering, searching, copying cells, and CSV download.
-  - **Charts:** tooltips, legend toggles, ECharts `dataZoom` sliders and `visualMap` filters, and Altair/Vega-Lite linked brushing.
-  - **Containers:** switching `st.tabs`, toggling `st.expander`, and opening `st.popover` (all default to `on_change="ignore"`).
+- **In-place UI updates (no page reload):** Streamlit sends delta messages over a persistent WebSocket connection and updates the existing page in place. Elements whose identity stays the same across reruns (such as widgets and elements with a stable `key`) preserve their state instead of remounting.
+- **Frontend message cache:** While small unchanged messages are still sent on a rerun, eligible large elements—such as large dataframes and charts—are hashed and cached in the browser. When a rerun emits the same cached element again, Streamlit sends a lightweight hash reference instead of re-transmitting the full payload over the WebSocket.
+- **Fast reruns (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) starts a new full-script run immediately when a new interaction arrives and requests cooperative cancellation of the previous runner (note that blocking external calls like an in-flight database query may still finish before stopping; fragment reruns are handled separately).
+- **Interactions that avoid rerunning your script:** Many everyday interactions happen without rerunning your Python app script:
+  - **Tables (`st.dataframe`):** For in-browser tables, scrolling, sorting, column resizing, hiding, pinning, reordering, searching, copying cells, and CSV download run purely in the browser. In lazy mode (`lazy=True` or automatic for large compatible dataframes), scrolling and sorting make lightweight server requests without rerunning your app script (browser search and CSV download are unavailable in lazy mode).
+  - **Charts:** Tooltips, legend toggles, ECharts `dataZoom` sliders and `visualMap` filters, and Altair/Vega-Lite linked brushing (with the default `on_select="ignore"`).
+  - **Containers:** Switching `st.tabs`, toggling `st.expander`, and opening `st.popover` (all default to `on_change="ignore"`).
   - **Input validation:** `required`, `min_value`, `max_value`, `max_chars`, `validate`, and `type="email"`/`"url"` reject invalid values in the browser before triggering a rerun.
 
 ### What actually happens on an interaction
 
 1. **Callback (optional):** If the widget has an `on_change` or `on_click` callback, it runs first.
 2. **Scoped Python execution:** Only the target scope runs—a single `@st.fragment`, one or more keyed fragments (`st.rerun("key")`), or the script with `@st.cache_data` / `@st.cache_resource` skipping cached work.
-3. **Deduplicated WebSocket deltas:** Streamlit hashes large unchanged messages against the frontend message cache and transmits only changed deltas or hash references.
-4. **Incremental DOM patch:** The frontend updates only changed elements in place without reloading the page.
+3. **WebSocket deltas and message caching:** Streamlit sends delta messages over WebSocket, replacing eligible large unchanged messages with hash references from the frontend message cache.
+4. **In-place frontend update:** The frontend reconciles the updated delta tree in place without reloading the browser page.
 
 ## Choose the right tool to avoid unnecessary work
 
@@ -43,19 +43,19 @@ As an app grows, combine these built-in mechanisms to skip expensive computation
 
 | Goal | Tool | What runs on interaction |
 | --- | --- | --- |
-| Skip expensive queries, transforms, or model loads | [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data), [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) | Fast cache hit (and optional `refresh_mode="background"` avoids waiting on TTL expiry) |
+| Skip expensive queries, transforms, or model loads | [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data), [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) | Fast cache hit (`refresh_mode="background"` serves stale values for one extra `ttl` by default while refreshing; callers wait after hard expiry) |
 | Let users edit sliders or text inputs with **zero** reruns until they click a button | `on_change="ignore"` | Nothing until the next rerun (for example, an **Apply** button) |
 | Batch a group of inputs into one submission | [`st.form`](/develop/api-reference/execution-flow/st.form) | Nothing until `st.form_submit_button` is clicked |
 | Keep an interactive chart, table, or control panel self-contained | [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) | Only the fragment function |
 | Update one or more specific sections from an **outside** widget or button | `@st.fragment(key="...")` + `on_change=lambda: st.rerun("...")` | Only the callback and the named fragment(s) |
-| Skip work inside hidden tabs, expanders, or popovers | `on_change="rerun"` + `.open` | Only the code inside open containers |
+| Skip work inside hidden tabs, expanders, or popovers | `on_change="rerun"` + `.open` | The surrounding script still runs, while expensive code guarded by `if container.open:` is skipped when closed |
 | Overlap multiple slow, independent sections on full reruns | `@st.fragment(parallel=True)` | Independent fragments run concurrently in threads |
 
 ## Common patterns
 
 ### 1. Cache expensive queries, computations, and models
 
-Wrap slow data loads and expensive computations in `@st.cache_data`, and shared objects like database clients or ML models in `@st.cache_resource`, so reruns hit the cache in milliseconds instead of recomputing. Apply fast interactive filters outside the cached function, and add `refresh_mode="background"` so users immediately receive cached data while expired entries refresh asynchronously:
+Wrap slow data loads and expensive computations in `@st.cache_data`, and shared objects like database clients or ML models in `@st.cache_resource`, so reruns hit the cache in milliseconds instead of recomputing. Apply fast interactive filters outside the cached function, and add `refresh_mode="background"` so expired entries serve the cached value immediately for up to one additional `ttl` by default while refreshing in the background (callers wait for recomputation only after hard expiry):
 
 ```python
 import streamlit as st
@@ -140,7 +140,7 @@ summary_kpis()
 regional_chart()
 ```
 
-Only the callback and the two targeted fragments execute. Every other element on the page stays untouched—giving you targeted updates without building or maintaining a separate callback graph. Note that keyed `st.rerun("<key>")` is only valid inside a widget callback (`on_change` or `on_click`); calling it directly in the main script or a fragment body raises an error.
+Only the callback and the two targeted fragments execute. Every other element on the page stays untouched—giving you targeted updates without building or maintaining a separate callback graph. Note that keyed `st.rerun("<key>")` is only valid inside a widget callback (`on_change` or `on_click`); calling it directly in the main script or a fragment body raises an error. If another callback in the same interaction returns normally or calls `st.rerun()`, the interaction escalates to a full-app rerun.
 
 ### 5. Skip hidden content and run independent sections in parallel
 

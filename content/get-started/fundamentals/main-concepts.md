@@ -103,9 +103,9 @@ rerun; Python receives the new value on the next rerun. For `st.tabs`,
 tracking. You can also use [forms](/develop/concepts/architecture/forms) to batch
 widget input until submission, [fragments](/develop/concepts/architecture/fragments)
 to rerun only part of your app, or keyed fragment reruns (`st.rerun("key")`) from
-widget callbacks to target specific sections. Behind the scenes, Streamlit updates
-only changed UI elements in the browser (without reloading the page) and caches
-unchanged large payloads in the frontend message cache. For the full picture, see
+widget callbacks to target specific sections. Behind the scenes, Streamlit updates the existing page in place (without reloading
+the browser) and caches eligible large unchanged payloads in the frontend message
+cache. For the full picture, see
 [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
 Whenever a callback is passed to a widget via the `on_change` (or `on_click`) parameter, the callback will always run before the rest of your script. For details on the Callbacks API, please refer to our [Session State API Reference Guide](/develop/api-reference/caching-and-state/st.session_state#use-callbacks-to-update-session-state).

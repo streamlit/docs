@@ -13,17 +13,6 @@ keywords: plotly_chart, plotly, chart, visualization, data, plot, graph, interac
 
 <Autofunction function="PlotlySelectionState" />
 
-## Preserve zoom and camera state across reruns
-
-When a rerun updates a Plotly figure, Plotly resets the user's current zoom level, pan position, legend toggles, and 3D camera angle by default. To preserve those client-side view states across reruns, set a constant `uirevision` value in the figure's layout and give `st.plotly_chart` a stable `key`:
-
-```python
-fig.update_layout(uirevision="constant")
-st.plotly_chart(fig, key="my_plotly_chart")
-```
-
-Whenever you want to intentionally reset the view (for example, when switching to a different dataset), change the `uirevision` value (such as passing the selected dataset name).
-
 ## Theming
 
 Plotly charts are displayed using the Streamlit theme by default. This theme is sleek, user-friendly, and incorporates Streamlit's color palette. The added benefit is that your charts better integrate with the rest of your app's design.

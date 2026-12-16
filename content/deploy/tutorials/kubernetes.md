@@ -149,6 +149,12 @@ gcloud auth configure-docker <REGION>-docker.pkg.dev
 docker push <REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<REPO_NAME>/k8s-streamlit:test
 ```
 
+<Note>
+
+Make sure your Kubernetes cluster can pull from Artifact Registry: on GKE, grant the node service account `roles/artifactregistry.reader` (or use Workload Identity); on other clusters, create a Docker registry `Secret` and reference it via `imagePullSecrets` on the pod spec.
+
+</Note>
+
 ## Create a Kubernetes deployment
 
 For this step you will need a:
@@ -277,7 +283,7 @@ spec:
 
 <Important>
 
-While the above configurations can be copied verbatim, you will have to update the following placeholders: `<GOOGLE_CLIENT_ID>`, `<GOOGLE_CLIENT_SECRET>`, `<REDIRECT_URL>`, `<REGION>`, `<GCP_PROJECT_ID>`, and `<REPO_NAME>`.
+While the above configurations can be copied verbatim, you will have to update the following placeholders: `<GOOGLE_CLIENT_ID>`, `<GOOGLE_CLIENT_SECRET>`, `<16, 24, or 32 bytes>` (for `cookie_secret`), `<REDIRECT_URL>`, `<REGION>`, `<GCP_PROJECT_ID>`, and `<REPO_NAME>`.
 
 </Important>
 
@@ -303,37 +309,34 @@ After the public IP is assigned, you will need to configure in your DNS service 
 
 ## Scale to multiple replicas with sticky sessions
 
-The manifest above runs `replicas: 1`. To scale horizontally to multiple pods, configure three things:
+The single-replica manifest above exposes `streamlit-service` directly with `type: LoadBalancer`. To scale horizontally to multiple pods, front the service with a maintained ingress or gateway controller that supports persistent cookie-based session affinity:
 
-1. **Share `STREAMLIT_SERVER_COOKIE_SECRET` across every pod** (from a Kubernetes `Secret`) so signed cookies remain valid across replicas.
-2. **Increase `replicas` in your `Deployment`** (keeping one Streamlit process per pod), and change `streamlit-service` from `type: LoadBalancer` to `type: ClusterIP` when exposing the app through an `Ingress`.
-3. **Route traffic through an Ingress with cookie-based session affinity** so each browser session's WebSocket, file uploads, and media requests stay pinned to the same pod:
+1. **Share cookie secrets across every pod** (from a Kubernetes `Secret`): share `auth.cookie_secret` under `[auth]` if your app uses [`st.login`](/develop/api-reference/user/st.login), and `STREAMLIT_SERVER_COOKIE_SECRET` for other signed cookies.
+2. **Increase `replicas` in your `Deployment`** (keeping one Streamlit process per pod), and change `streamlit-service` from `type: LoadBalancer` to `type: ClusterIP` so traffic enters through your ingress/gateway controller instead of a dedicated service load balancer.
+3. **Route traffic with persistent cookie-based session affinity and TLS**, then point your DNS `A` (or `CNAME`) record to your ingress/gateway controller's external IP or hostname instead of `streamlit-service`. For example, with [Traefik](https://doc.traefik.io/traefik/) (`IngressRoute`):
 
 ```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
 metadata:
-  name: streamlit-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/affinity: "cookie"
-    nginx.ingress.kubernetes.io/session-cookie-name: "streamlit-affinity"
-    nginx.ingress.kubernetes.io/session-cookie-hash: "sha1"
-    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  name: streamlit-route
 spec:
-  ingressClassName: nginx
-  rules:
-    - host: analytics.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: streamlit-service
-                port:
-                  number: 80
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`analytics.example.com`)
+      kind: Rule
+      services:
+        - name: streamlit-service
+          port: 80
+          sticky:
+            cookie:
+              name: streamlit_affinity
+              httpOnly: true
+              secure: true
+              sameSite: lax
+  tls:
+    secretName: analytics-tls
 ```
 
-For cache memory budgets (`server.maxCacheDataSize`), `server.disconnectedSessionTTL`, and Nginx / AWS ALB examples, see [Scaling and production deployment](/deploy/concepts/production-scaling).
+You can achieve the same persistent cookie stickiness with [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) (`sessionPersistence` cookies on Envoy Gateway, Cilium, or NGINX Gateway Fabric). For cache budgets (`server.maxCacheDataSize`), `server.disconnectedSessionTTL`, and Nginx / AWS ALB examples, see [Scaling and production deployment](/deploy/concepts/production-scaling).

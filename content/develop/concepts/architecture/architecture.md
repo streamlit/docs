@@ -45,10 +45,10 @@ In general, you can do one of the following to resolve or reduce this limitation
 
 Enabling session affinity is a general solution which resolves the limitation for both media files and uploaded files. When running multiple replicas, also keep these settings in mind:
 
-- Set the same [`server.cookieSecret`](/develop/api-reference/configuration/config.toml#server) across all replicas so signed cookies (such as [`st.login`](/develop/api-reference/user/st.login) cookies) remain valid across instances.
-- By default, Streamlit keeps a disconnected session alive for `120` seconds ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server)) so users with brief network drops reconnect to their existing session when sticky sessions are enabled.
-- Bound shared cache memory per replica with [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
+- Share cookie secrets across all replicas: if your app uses [`st.login`](/develop/api-reference/user/st.login), set the same `cookie_secret` under `[auth]` in your secrets configuration (`auth.cookie_secret` is required for built-in authentication and overrides `server.cookieSecret`). For other signed cookies, set the same [`server.cookieSecret`](/develop/api-reference/configuration/config.toml#server) across replicas.
+- By default, Streamlit keeps a disconnected session alive for up to `120` seconds ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server), subject to a default 128-session disconnected cache limit) so users with brief network drops can reconnect to their existing session when sticky sessions are enabled.
+- Bound in-memory serialized `@st.cache_data` storage per replica with [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
 
-For concrete sticky-session configurations (Nginx, Kubernetes Ingress, AWS ALB), performance extras (`streamlit[performance]`), and horizontal scaling guidance, see [Scaling and production deployment](/deploy/concepts/production-scaling).
+For concrete sticky-session configurations (Kubernetes, Nginx, AWS ALB), performance extras (`streamlit[performance]`), and horizontal scaling guidance, see [Scaling and production deployment](/deploy/concepts/production-scaling).
 
 Using Base64 encoded data URIs or external file storage can straightforwardly resolve the limitation for media files, but are not complete solutions to resolve the limitation for file uploads. For more information, see GitHub issue [#4173](https://github.com/streamlit/streamlit/issues/4173).

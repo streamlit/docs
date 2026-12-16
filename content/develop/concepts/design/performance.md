@@ -7,7 +7,7 @@ keywords: performance, slow app, fast app, optimization, caching, st.cache_data,
 
 # Optimizing app performance
 
-By default, Streamlit reruns your script from top to bottom whenever a user interacts with a widget, while automatically patching only changed UI elements and caching unchanged large payloads in the browser. This makes apps simple to write, and built-in tools like caching, fragments, keyed fragment reruns, and buffered inputs let you avoid unnecessary Python work as your app grows. This guide brings together the techniques that make apps fast and keep them responsive while slow work is unavoidable. For a full overview of how Streamlit handles and scopes reruns, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
+By default, Streamlit reruns your script from top to bottom whenever a user interacts with a widget, while updating the browser page in place and caching eligible large unchanged payloads in the frontend message cache. This makes apps simple to write, and built-in tools like caching, fragments, keyed fragment reruns, and buffered inputs let you avoid unnecessary Python work as your app grows. This guide brings together the techniques that make apps fast and keep them responsive while slow work is unavoidable. For a full overview of how Streamlit handles and scopes reruns, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
 ## Summary
 

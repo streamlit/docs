@@ -35,7 +35,7 @@ Before adding replicas, make sure each process uses CPU, memory, and I/O efficie
 
 2. **Avoid cache stampedes with background refresh:** Pair `ttl` with `refresh_mode="background"` on [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) so an expired cache entry immediately returns the last cached value while one background thread refreshes it—preventing dozens of concurrent users from stalling behind the same slow query.
 
-3. **Set explicit memory budgets:** Caches are unbounded by default. Bound memory growth using `max_entries`, per-function `max_size` (for example, `max_size="250MB"`), and the process-wide [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server) setting in `.streamlit/config.toml`:
+3. **Set explicit cache budgets:** Caches are unbounded by default. Bound `@st.cache_data` growth using `max_entries`, per-function `max_size` (for example, `max_size="250MB"`), and the process-wide [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server) setting in `.streamlit/config.toml` (which limits total serialized bytes across in-memory `@st.cache_data` entries—not total Python process RAM or `@st.cache_resource` objects):
 
    ```toml
    [server]
@@ -44,7 +44,7 @@ Before adding replicas, make sure each process uses CPU, memory, and I/O efficie
 
 4. **Minimize rerun scope and overlap I/O:** Combine [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment), keyed fragment reruns (`st.rerun("key")`), `on_change="ignore"`, and `@st.fragment(parallel=True)` (sized via [`runner.parallelMaxWorkers`](/develop/api-reference/configuration/config.toml#runner)) so interactions only execute what changed. See [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
-5. **Keep large tables and payloads out of browser RAM:** Let [`st.dataframe`](/develop/api-reference/data/st.dataframe) lazy-load large datasets (automatic above 150,000 rows) or paginate multi-million-row warehouse tables with [`st.pagination`](/develop/api-reference/widgets/st.pagination). Aggregate chart series before sending them to the browser.
+5. **Keep large tables and payloads out of browser RAM:** Let [`st.dataframe`](/develop/api-reference/data/st.dataframe) lazy-load large datasets (automatic above 150,000 rows for compatible in-memory pandas, Polars, and `pyarrow.Table` inputs without `on_select`, `Styler`, or multi-level headers, and above 10,000 rows for Polars `LazyFrame`), or paginate multi-million-row warehouse tables with [`st.pagination`](/develop/api-reference/widgets/st.pagination). Aggregate chart series before sending them to the browser.
 
 6. **Offload long-running jobs:** Never run multi-minute blocking loops directly inside a script rerun. Submit long jobs to a background worker or external queue (Celery, RQ, warehouse async queries) and poll status inside `@st.fragment(run_every="2s")`. See [Multithreading and background tasks](/develop/concepts/design/multithreading#long-running-and-background-tasks).
 
@@ -60,51 +60,56 @@ Streamlit stores each browser tab's WebSocket session, `st.session_state`, uploa
 
 ### Required settings for multi-replica deployments
 
-1. **Share `server.cookieSecret` across all replicas:** Set the same secret value on every replica (typically via the `STREAMLIT_SERVER_COOKIE_SECRET` environment variable) so signed cookies—including [`st.login`](/develop/api-reference/user/st.login) auth cookies—remain valid across replicas and restarts.
-2. **Understand `server.disconnectedSessionTTL`:** By default, Streamlit keeps a disconnected session in memory for `120` seconds ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server)). With sticky sessions enabled, a user whose network drops briefly reconnects transparently to the same replica and keeps their `st.session_state`.
-3. **Configure WebSocket timeouts:** Set proxy read/idle timeouts high enough (for example, `3600s`) so idle WebSocket connections are not dropped prematurely.
+1. **Share cookie secrets across all replicas:**
+   - If your app uses built-in authentication ([`st.login`](/develop/api-reference/user/st.login)), set the same `cookie_secret` under `[auth]` in your secrets configuration (`auth.cookie_secret` is required for `st.login` and overrides `server.cookieSecret`).
+   - For other signed cookies, set the same [`server.cookieSecret`](/develop/api-reference/configuration/config.toml#server) across every replica (for example, via `STREAMLIT_SERVER_COOKIE_SECRET`).
+2. **Understand `server.disconnectedSessionTTL`:** By default, Streamlit keeps a disconnected session in memory for **up to `120` seconds** ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server)), subject to a default 128-session disconnected cache limit (older disconnected sessions can be evicted earlier under high churn). With sticky sessions enabled, a user whose network drops briefly reconnects transparently to the same replica and keeps their `st.session_state`.
+3. **Configure WebSocket timeouts and upload limits:** Set proxy read/idle timeouts high enough (for example, `3600s`) so idle WebSocket connections are not dropped prematurely, and match your proxy's maximum request body size to Streamlit's `server.maxUploadSize` (default `200` MB).
 4. **Use `/_stcore/health` for health checks:** Point container liveness/readiness probes and load-balancer target health checks at `GET /_stcore/health`.
 
 ### Load balancer configuration examples
 
-#### Kubernetes (NGINX Ingress Controller)
+#### Kubernetes (Traefik `IngressRoute` or Gateway API)
 
-Enable cookie-based session affinity and WebSocket timeouts on your Ingress resource:
+Use a maintained Kubernetes controller that supports persistent cookie-based session affinity, such as [Traefik](https://doc.traefik.io/traefik/) or a [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) implementation with `sessionPersistence` cookies (such as Envoy Gateway, Cilium, or NGINX Gateway Fabric). For example, with a Traefik `IngressRoute`:
 
 ```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
 metadata:
-  name: streamlit-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/affinity: "cookie"
-    nginx.ingress.kubernetes.io/session-cookie-name: "streamlit-affinity"
-    nginx.ingress.kubernetes.io/session-cookie-hash: "sha1"
-    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  name: streamlit-route
 spec:
-  ingressClassName: nginx
-  rules:
-    - host: analytics.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: streamlit-service
-                port:
-                  number: 8501
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`analytics.example.com`)
+      kind: Rule
+      services:
+        - name: streamlit-service
+          port: 8501
+          sticky:
+            cookie:
+              name: streamlit_affinity
+              httpOnly: true
+              secure: true
+              sameSite: lax
+  tls:
+    secretName: analytics-tls
 ```
+
+<Note>
+
+The community `ingress-nginx` controller was [retired in March 2026](https://github.com/kubernetes/ingress-nginx#ingress-nginx-retirement). If you are maintaining an existing `ingress-nginx` deployment during migration, set `nginx.ingress.kubernetes.io/affinity: "cookie"` together with `nginx.ingress.kubernetes.io/affinity-mode: "persistent"` (so scale-out does not rebalance active sessions) and configure `proxy-read-timeout` / `proxy-send-timeout` for WebSockets.
+
+</Note>
 
 #### Nginx (self-managed reverse proxy)
 
-Pin each client to one upstream replica and pass WebSocket upgrade headers:
+Open-source Nginx's `ip_hash` provides **IP-based** (not cookie-based) stickiness. It works for simple deployments, but can concentrate users behind a shared corporate NAT or VPN onto a single replica—for enterprise traffic, prefer cookie-based affinity (Traefik, Envoy, AWS ALB, or NGINX Plus). Also raise `client_max_body_size` from Nginx's 1 MiB default to match Streamlit's 200 MB upload limit:
 
 ```nginx
 upstream streamlit_replicas {
-    ip_hash;  # Use cookie-based stickiness (NGINX Plus, Envoy, or Traefik) behind corporate NAT/VPNs
+    ip_hash;  # IP-based stickiness; use cookie-based stickiness behind corporate NAT/VPNs
     server 10.0.0.11:8501;
     server 10.0.0.12:8501;
 }
@@ -112,6 +117,11 @@ upstream streamlit_replicas {
 server {
     listen 443 ssl;
     server_name analytics.example.com;
+
+    ssl_certificate     /etc/ssl/certs/analytics.example.com.crt;
+    ssl_certificate_key /etc/ssl/private/analytics.example.com.key;
+
+    client_max_body_size 200M;
 
     location / {
         proxy_pass http://streamlit_replicas;

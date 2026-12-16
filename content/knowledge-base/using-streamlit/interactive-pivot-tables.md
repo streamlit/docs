@@ -11,7 +11,7 @@ Use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivo
 
 - **Multi-dimensional pivoting and grouping:** Drag-and-drop Rows, Columns, Values, and Filters with classic (`row_layout="table"`) or compact indented tree (`row_layout="hierarchy"`) layouts, collapsible row/column groups, and subtotals.
 - **BI-grade analytics:** 10 built-in aggregations (`sum`, `avg`, `count`, `count_distinct`, `median`, `percentile_90`, etc.), synthetic formula measures, automatic date hierarchies (`Year -> Quarter -> Month -> Day`), Top N / value filters, and `show_values_as` modes (`pct_of_total`, `running_total`, `rank`, period-over-period comparisons).
-- **Drill-down, formatting, and export:** Inline source-record drill-down on cell click, `on_cell_click` / `on_config_change` callbacks, conditional formatting (color scales, data bars, thresholds), viewer lock mode (`locked=True`), and formatted Excel (`.xlsx`), CSV, TSV, and clipboard export.
+- **Drill-down, formatting, and export:** Inline source-record drill-down when clicking populated data cells, `on_cell_click` / `on_config_change` callbacks, conditional formatting (color scales, data bars, thresholds), viewer lock mode (`locked=True`), and formatted Excel (`.xlsx`), CSV, TSV, and clipboard export.
 - **Large dataset support:** Automatic server-side pre-aggregation (`execution_mode="auto"`) and virtualized rendering.
 
 Wrap `st_pivot_table` in [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) so interactive sorting, filtering, and field rearrangement rerun only the pivot table:
@@ -43,7 +43,6 @@ def pivot_section() -> None:
         aggregation={"Revenue": "sum", "Profit": "sum"},
         row_layout="hierarchy",
         show_totals=True,
-        dimension_format={"Year": ".0f"},
         number_format={"Revenue": "$,.0f", "Profit": "$,.0f"},
         style="striped",
         export_filename="sales_pivot",
