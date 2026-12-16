@@ -38,18 +38,109 @@ st.dataframe(df, width="stretch")
 - **Column resizing**: To resize columns, drag and drop column header borders, or select "**Autosize**" from the header menu.
 - **Column hiding**: To hide columns, select "**Hide column**" from the header menu.
 - **Reorder and pin columns**: To reorder columns or pin them on the left, drag and drop column headers or select "**Pin column**" from the header menu, respectively.
+- **Column statistics**: To inspect per-column summary statistics without writing code, select "**Column statistics**" from the header menu (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>more_vert</i>) to view value counts, missing and unique counts, distributions, and type-specific summaries such as min, max, median, and average.
 - **Format numbers, dates, and times**: To change the format of numeric columns, select an option under "**Format**" in the header menu.
 - **Dataframe resizing**: To resize dataframes, drag and drop the bottom right corner.
 - **Fullscreen view**: To enlarge dataframes to fullscreen, select the fullscreen icon (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>fullscreen</i>) in the toolbar.
-- **Search**: To search through the data, select the search icon (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>search</i>) in the toolbar or use hotkeys (`⌘+F` or `Ctrl+F`).
+- **Search**: To search through the data, select the search icon (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>search</i>) in the toolbar or use hotkeys (`⌘+F` or `Ctrl+F`).
 - **Download**: To download the data as a CSV file, select the download icon (<i style={{ verticalAlign: "-.25em" }} className={{ class: "material-icons-sharp" }}>download</i>) in the toolbar.
-- **Copy to clipboard**: To copy the data to the clipboard, select one or multiple cells, use the hotkeys (`⌘+C` or `Ctrl+C`), and paste them into your favorite spreadsheet software.
+- **Copy to clipboard**: To copy the data to the clipboard, select one or multiple cells, use the hotkeys (`⌘+C` or `Ctrl+C`), and paste them into your favorite spreadsheet software.
+- **Disable data export**: To hide the CSV download button and disable clipboard copy on read-only tables app-wide, set [`client.disableDataExport = true`](/develop/api-reference/configuration/config.toml#client) in `.streamlit/config.toml`. This hides the built-in export and copy controls in the UI, so pair it with server-side filtering if sensitive columns should never reach the browser.
 
 <YouTube videoId="nauAnULRG1c" loop autoplay />
 
 Try out all the UI features using the embedded app from the prior section.
 
 In addition to Pandas DataFrames, `st.dataframe` also supports other common Python types, e.g., list, dict, or numpy array. It also supports [Snowpark](https://docs.snowflake.com/en/developer-guide/snowpark/index) and [PySpark](https://spark.apache.org/docs/latest/api/python/) DataFrames, which allow you to lazily evaluate and pull data from databases. This can be useful for working with large datasets.
+
+## Row, column, and cell selections (`on_select`)
+
+Set `on_select="rerun"` (or pass a callback) on `st.dataframe` to let users select rows, columns, or cells and react to the selection in Python. Control what users can select with `selection_mode`:
+
+- `"single-row"`, `"single-row-required"` (always keeps one row selected, radio-style), or `"multi-row"` (default)
+- `"single-column"` or `"multi-column"`
+- `"single-cell"` or `"multi-cell"`
+
+Selections persist when users sort columns in the browser, and you can set an initial selection with `selection_default` or read and update selections programmatically through `st.session_state[key]`.
+
+Here's a concise bulk-action pattern combining `selection_mode="multi-row"` with approve and reject buttons:
+
+```python
+import pandas as pd
+import streamlit as st
+
+items = pd.DataFrame(
+    {
+        "item_id": ["EXP-101", "EXP-102", "EXP-103"],
+        "submitter": ["A. Chen", "M. Patel", "L. Gomez"],
+        "amount": [1450.0, 6200.0, 890.0],
+    }
+)
+
+event = st.dataframe(
+    items,
+    on_select="rerun",
+    selection_mode="multi-row",
+    hide_index=True,
+    key="expense_selection",
+    alt="Pending expense reports available for bulk selection",
+)
+selected_rows = items.iloc[event.selection.rows]
+
+with st.container(horizontal=True):
+    if st.button("Approve selected", type="primary", disabled=selected_rows.empty):
+        st.toast(f"Approved {len(selected_rows)} expense(s).")
+    if st.button("Reject selected", disabled=selected_rows.empty):
+        st.toast(f"Rejected {len(selected_rows)} expense(s).")
+```
+
+To build a full workflow around row selections, see [Get dataframe row-selections from users](/develop/tutorials/elements/dataframe-row-selections) and [Build an approval and bulk-review queue](/develop/tutorials/elements/dataframe-approval-queue).
+
+## Row-level actions with `ButtonColumn` and side drawers
+
+Use [`st.column_config.ButtonColumn`](/develop/api-reference/data/st.column_config/st.column_config.buttoncolumn) when each row needs a clickable action button (or a list of buttons rendered as a dropdown menu). Combine `ButtonColumn` with [`@st.dialog(..., position="right")`](/develop/api-reference/execution-flow/st.dialog) to open a full-height side drawer for inspecting a row's full details, receipts, or history without leaving the table:
+
+```python
+import pandas as pd
+import streamlit as st
+
+expenses = pd.DataFrame(
+    {
+        "expense_id": ["EXP-101", "EXP-102", "EXP-103"],
+        "vendor": ["CloudHost", "FlightCo", "DataConf"],
+        "amount": [1450.0, 6200.0, 890.0],
+        "notes": ["Monthly compute invoice", "Team travel to summit", "Conference pass"],
+        "inspect": [":material/open_in_new: Inspect"] * 3,
+    }
+)
+
+
+@st.dialog("Row details", position="right")
+def show_row_details(row):
+    st.subheader(f"{row['expense_id']} — {row['vendor']}")
+    st.metric("Amount", f"${row['amount']:,.2f}")
+    st.markdown(row["notes"])
+
+
+st.dataframe(
+    expenses[["expense_id", "vendor", "amount", "inspect"]],
+    column_config={
+        "amount": st.column_config.NumberColumn("Amount", format="$%.2f"),
+        "inspect": st.column_config.ButtonColumn("", type="tertiary", key="inspect_row"),
+    },
+    hide_index=True,
+    alt="Expense table with row inspection buttons",
+)
+
+if click := st.session_state.inspect_row:
+    show_row_details(expenses.iloc[click.row])
+```
+
+<Tip>
+
+**Choosing between `on_select` and `ButtonColumn`:** Use `on_select` for persistent selections (such as cross-filtering charts or selecting multiple rows for bulk actions) and `ButtonColumn` for one-off row actions (such as opening a detail drawer or triggering a row writeback). A `ButtonColumn` click is only set for the rerun it triggers, so the drawer opens once per click instead of reopening on every subsequent rerun.
+
+</Tip>
 
 ## Edit data with st.data_editor
 
@@ -275,13 +366,22 @@ To keep large tables responsive, `st.dataframe` can load rows lazily. With lazy 
 - In-memory pandas and Polars dataframes and `pyarrow.Table` objects with more than 150,000 rows.
 - Polars `LazyFrame` objects with more than 10,000 rows.
 
-Streamlit doesn't automatically use lazy loading for `pandas.Styler` objects, dataframes with multi-level column headers, or dataframes with selections enabled through `on_select`. Unevaluated data objects other than a Polars `LazyFrame`, such as Snowpark, PySpark, and Dask dataframes, don't support lazy loading, so Streamlit shows only their first 10,000 rows. When rows are loaded lazily, Streamlit sorts the data on the server, and search and CSV download are disabled.
+Streamlit doesn't automatically use lazy loading for `pandas.Styler` objects, dataframes with multi-level column headers, or dataframes with selections enabled through `on_select`. Unevaluated data objects other than a Polars `LazyFrame`, such as Snowpark, PySpark, and Dask dataframes, don't support lazy loading, so Streamlit shows only their first 10,000 rows. When rows are loaded lazily, Streamlit sorts the data on the server, and search, CSV download, and column statistics are disabled.
 
 To send in-memory data to the browser all at once, set `lazy=False`. For unevaluated data objects, including a Polars `LazyFrame`, `lazy=False` shows only the first 10,000 rows. To use lazy loading for smaller datasets, set `lazy=True`. Data with 1,000 rows or fewer is still sent all at once. For more information, see the `lazy` parameter of [`st.dataframe`](/develop/api-reference/data/st.dataframe). `st.data_editor` doesn't support lazy loading.
 
 When Streamlit sends more than 150,000 rows to the browser, such as with `st.data_editor` or `lazy=False`, it applies additional optimizations and disables column sorting and CSV download. This can help to reduce the amount of data that needs to be processed at once and improve the app's performance.
 
 For more ways to keep dashboards over large data fast, such as background cache refresh and parallel fragments, see [Build advanced dashboards](/develop/concepts/design/dashboards).
+
+### Paginating multi-million-row warehouse tables with `st.pagination`
+
+Choose between lazy loading and SQL pagination based on where your data lives:
+
+- **Use `st.dataframe(..., lazy=True)` (or automatic lazy loading)** when your dataset fits on the app server in memory (pandas, Polars, or `pyarrow.Table` with more than 150,000 rows) or comes from a Polars `LazyFrame` (more than 10,000 rows) reading local or object-storage Parquet files. Streamlit streams only the visible viewport rows as users scroll and handles sorting on the server.
+- **Combine [`st.pagination`](/develop/api-reference/widgets/st.pagination) with parameterized SQL** when querying 50M+ row tables in cloud warehouses or databases such as BigQuery, Snowflake, or PostgreSQL. Fetch only one page at a time with `LIMIT` and `OFFSET` (or keyset pagination with `WHERE id > :cursor ORDER BY id LIMIT :page_size` for deep pages), and wrap your page and aggregate queries in `@st.cache_data(ttl=..., refresh_mode="background")` so repeated filter states return immediately without re-scanning the warehouse.
+
+For a complete side-by-side walkthrough of both patterns, see [Browse and filter large tables without freezing](/develop/tutorials/elements/large-tables-lazy-and-pagination).
 
 ## Limitations
 

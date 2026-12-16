@@ -7,11 +7,65 @@ keywords: st.data_editor, data editor, edit dataframes, editable table, data str
 
 <Tip>
 
-This page only contains information on the `st.data_editor` API. For an overview of working with dataframes and to learn more about the data editor's capabilities and limitations, read [Dataframes](/develop/concepts/design/dataframes). To save edits to a database for review and approval workflows, see [Edit and write back data](/develop/concepts/design/writeback).
+This page only contains information on the `st.data_editor` API. For an overview of working with dataframes and to learn more about the data editor's capabilities and limitations, read [Dataframes](/develop/concepts/design/dataframes). To save edits to a database for review and approval workflows, see [Edit and write back data](/develop/concepts/design/writeback) and the [Build an approval and bulk-review queue](/develop/tutorials/elements/dataframe-approval-queue) tutorial.
 
 </Tip>
 
 <Autofunction function="streamlit.data_editor" oldName="streamlit.experimental_data_editor" />
+
+## Column validation and row actions with `column_config`
+
+Use [`st.column_config`](/develop/api-reference/data/st.column_config) to enforce client-side constraints (`required`, `min_value`, `max_value`, `validate`) and pair editable cells with read-only [`ButtonColumn`](/develop/api-reference/data/st.column_config/st.column_config.buttoncolumn) row actions:
+
+```python
+import pandas as pd
+import streamlit as st
+
+items = pd.DataFrame(
+    {
+        "sku": ["SKU-1001", "SKU-1002"],
+        "price": [49.99, 129.00],
+        "status": ["Pending", "Pending"],
+        "inspect": [":material/open_in_new: Inspect"] * 2,
+    }
+)
+
+edited = st.data_editor(
+    items,
+    column_config={
+        "sku": st.column_config.TextColumn(
+            "SKU",
+            required=True,
+            validate=r"^SKU-\d{4}$",
+        ),
+        "price": st.column_config.NumberColumn(
+            "Price",
+            required=True,
+            min_value=0.01,
+            max_value=10_000.0,
+            format="$%.2f",
+        ),
+        "status": st.column_config.SelectboxColumn(
+            "Status",
+            options=["Pending", "Approved", "Rejected"],
+            required=True,
+        ),
+        "inspect": st.column_config.ButtonColumn(
+            "",
+            type="tertiary",
+            key="editor_inspect",
+        ),
+    },
+    hide_index=True,
+    key="validated_editor",
+    alt="Editable pricing table with validation and inspect buttons",
+)
+
+if click := st.session_state.editor_inspect:
+    st.toast(f"Inspecting {edited.iloc[click.row]['sku']}")
+```
+
+Client-side constraints give immediate feedback in the browser; always re-validate edited values in Python before writing to a database.
 
 ## Configuring columns
 

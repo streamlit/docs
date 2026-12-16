@@ -103,6 +103,60 @@ if click := st.session_state.details_click:
 
 A button click is only set for the rerun it triggers, so the drawer opens once per click and doesn't reopen on later reruns. Use selections for state that should persist, such as cross-filtering, and button columns for one-off actions, such as opening details.
 
+### Cross-filter sibling KPIs and tables with ECharts
+
+Combine [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart) with `on_select="rerun"` and `@st.fragment` so clicking a bar filters sibling KPIs and a detail table without rerunning the entire page:
+
+```python
+import pandas as pd
+import streamlit as st
+
+orders = pd.DataFrame(
+    {
+        "region": ["Americas", "Americas", "EMEA", "EMEA", "APAC", "APAC"],
+        "account": ["Northwind", "Fabrikam", "Contoso", "Litware", "Adventure", "Tailspin"],
+        "revenue": [420_000, 310_000, 290_000, 185_000, 260_000, 140_000],
+    }
+)
+
+
+@st.fragment
+def regional_breakdown():
+    by_region = orders.groupby("region", as_index=False)["revenue"].sum()
+    event = st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
+            "dataset": {"source": by_region},
+            "xAxis": {"type": "category"},
+            "yAxis": {"type": "value"},
+            "series": [
+                {
+                    "type": "bar",
+                    "selectedMode": "single",
+                    "encode": {"x": "region", "y": "revenue"},
+                }
+            ],
+        },
+        on_select="rerun",
+        key="region_bar",
+        alt="Total revenue by region; click a bar to filter accounts",
+    )
+
+    indices = [i for g in event.selection.selected for i in g["data_indices"]]
+    selected = by_region.iloc[indices]["region"].tolist()
+    filtered = orders[orders["region"].isin(selected)] if selected else orders
+
+    with st.container(horizontal=True):
+        st.metric("Selected revenue", f"${filtered['revenue'].sum():,.0f}", border=True)
+        st.metric("Accounts", f"{len(filtered):,}", border=True)
+    st.dataframe(filtered, hide_index=True, alt="Filtered accounts by revenue")
+
+
+regional_breakdown()
+```
+
+Give an `on_select` ECharts chart a `key` and set `selectedMode` on the series so selections work and persist across reruns. For a full multi-chart dashboard with URL-bound filters and `st.grid`, see [Build a cross-filtered dashboard with ECharts](/develop/tutorials/elements/cross-filtered-echarts-dashboard).
+
 ## Layout and polish
 
 - **Responsive grids.** [`st.grid`](/develop/api-reference/layout/st.grid) lays out metric cards and dashboard panels that reflow with the available width.

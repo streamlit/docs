@@ -9,6 +9,14 @@ keywords: theming, app customization, external fonts, static fonts, variable fon
 
 <TileContainer layout="list">
 
+<RefCard href="/develop/tutorials/configuration-and-theming/shared-org-theme">
+
+<h5>Share one brand theme across multiple apps</h5>
+
+Centralize brand colors, light/dark chart palettes, and fonts in one `brand-theme.toml` inherited via `[theme] base`.
+
+</RefCard>
+
 <RefCard href="/develop/tutorials/configuration-and-theming/external-fonts">
 
 <h5>Use external font files and fallbacks to customize your font</h5>

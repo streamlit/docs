@@ -17,6 +17,14 @@ Follow recommended patterns for styling, layout, widgets, navigation, state, sec
 
 </RefCard>
 
+<RefCard href="/develop/concepts/design/accessibility">
+
+<h5>Accessibility and WCAG 2.2</h5>
+
+Understand Streamlit's built-in WCAG 2.2 A/AA defaults, what app authors must supply, and where to view living command and theme audits.
+
+</RefCard>
+
 <RefCard href="/develop/concepts/design/dashboards">
 
 <h5>Build advanced dashboards</h5>

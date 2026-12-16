@@ -83,6 +83,8 @@ site_menu:
     url: /develop/concepts/design
   - category: Develop / Concepts / App design / Best practices
     url: /develop/concepts/design/best-practices
+  - category: Develop / Concepts / App design / Accessibility
+    url: /develop/concepts/design/accessibility
   - category: Develop / Concepts / App design / Using layouts and containers
     url: /develop/concepts/design/layouts-and-containers
   - category: Develop / Concepts / App design / Build advanced dashboards
@@ -659,8 +661,12 @@ site_menu:
     url: /develop/tutorials/chat-and-llm-apps/chat-response-feedback
   - category: Develop / Tutorials / Chat and LLM apps / Validate and edit chat responses
     url: /develop/tutorials/chat-and-llm-apps/validate-and-edit-chat-responses
+  - category: Develop / Tutorials / Chat and LLM apps / Add an AI analyst to a KPI dashboard
+    url: /develop/tutorials/chat-and-llm-apps/ai-analyst-dashboard-panel
   - category: Develop / Tutorials / Configuration and theming
     url: /develop/tutorials/configuration-and-theming
+  - category: Develop / Tutorials / Configuration and theming / Share one brand theme across multiple apps
+    url: /develop/tutorials/configuration-and-theming/shared-org-theme
   - category: Develop / Tutorials / Configuration and theming / Use external font files
     url: /develop/tutorials/configuration-and-theming/external-fonts
   - category: Develop / Tutorials / Configuration and theming / Use external font files (streamlit<1.50.0)
@@ -715,14 +721,22 @@ site_menu:
   - category: Develop / Tutorials / Elements / CHARTS
   - category: Develop / Tutorials / Elements / Annotate an Altair chart
     url: /develop/tutorials/elements/annotate-an-altair-chart
+  - category: Develop / Tutorials / Elements / Build a cross-filtered dashboard with ECharts
+    url: /develop/tutorials/elements/cross-filtered-echarts-dashboard
   - category: Develop / Tutorials / Elements / DATAFRAMES
   - category: Develop / Tutorials / Elements / Get dataframe row-selections
     url: /develop/tutorials/elements/dataframe-row-selections
   - category: Develop / Tutorials / Elements / Get dataframe row-selections (streamlit<1.35.0)
     url: /develop/tutorials/elements/dataframe-row-selections-old
     visible: false
+  - category: Develop / Tutorials / Elements / Build an approval and bulk-review queue
+    url: /develop/tutorials/elements/dataframe-approval-queue
+  - category: Develop / Tutorials / Elements / Browse and filter large tables without freezing
+    url: /develop/tutorials/elements/large-tables-lazy-and-pagination
   - category: Develop / Tutorials / Execution flow
     url: /develop/tutorials/execution-flow
+  - category: Develop / Tutorials / Execution flow / Handle slow calculations in interactive apps
+    url: /develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs
   - category: Develop / Tutorials / Execution flow / FRAGMENTS
   - category: Develop / Tutorials / Execution flow / Rerun your app from a fragment
     url: /develop/tutorials/execution-flow/trigger-a-full-script-rerun-from-a-fragment
@@ -909,6 +923,24 @@ site_menu:
     visible: false
   - category: Knowledge base / FAQ / What is serializable session state?
     url: /knowledge-base/using-streamlit/serializable-session-state
+    visible: false
+  - category: Knowledge base / FAQ / How many concurrent users can a Streamlit app handle in production?
+    url: /knowledge-base/using-streamlit/concurrent-users-production-scale
+    visible: false
+  - category: Knowledge base / FAQ / Does Streamlit rerun the whole script on every slider or filter change?
+    url: /knowledge-base/using-streamlit/avoid-full-script-reruns
+    visible: false
+  - category: Knowledge base / FAQ / How do I display millions of rows in st.dataframe without freezing the browser?
+    url: /knowledge-base/using-streamlit/large-dataframes-without-freezing
+    visible: false
+  - category: Knowledge base / FAQ / How do I build cross-filtering dashboards in Streamlit?
+    url: /knowledge-base/using-streamlit/cross-filtering-dashboards
+    visible: false
+  - category: Knowledge base / FAQ / Is Streamlit WCAG 2.2 AA accessible?
+    url: /knowledge-base/using-streamlit/accessibility-wcag-compliance
+    visible: false
+  - category: Knowledge base / FAQ / Can I build CRUD apps, approval queues, and database writeback in Streamlit?
+    url: /knowledge-base/using-streamlit/crud-approvals-and-writeback
     visible: false
   - category: Knowledge base / Installing dependencies
     url: /knowledge-base/dependencies

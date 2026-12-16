@@ -7,6 +7,18 @@ keywords: execution flow, fragments, reruns, execution model, st.fragment, perfo
 
 # Use core features to work with Streamlit's execution model
 
+<TileContainer layout="list">
+
+<RefCard href="/develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs">
+
+<h5>Handle slow calculations in interactive apps</h5>
+
+Keep slow simulations responsive with `on_change="ignore"`, independent fragments, targeted reruns, `st.skeleton`, `st.status`, and `async`/`await`.
+
+</RefCard>
+
+</TileContainer>
+
 ## Fragments
 
 <TileContainer layout="list">
