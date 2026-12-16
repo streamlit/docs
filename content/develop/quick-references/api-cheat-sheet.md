@@ -139,25 +139,30 @@ st.line_chart(df)
 st.map(df)
 st.scatter_chart(df)
 
-st.altair_chart(chart)
 st.echarts_chart(option)
+st.altair_chart(chart)
 st.graphviz_chart(fig)
+st.mermaid_chart(body)
 st.plotly_chart(fig)
 st.pydeck_chart(chart)
 st.pyplot(fig)
 st.vega_lite_chart(df, spec)
 
 # Work with user selections
-event = st.altair_chart(
-    chart,
-    on_select="rerun"
-)
 event = st.echarts_chart(
     option,  # With selectedMode or brush
     on_select="rerun"
 )
+event = st.altair_chart(
+    chart,
+    on_select="rerun"
+)
 event = st.plotly_chart(
     fig,
+    on_select="rerun"
+)
+event = st.pydeck_chart(
+    chart,
     on_select="rerun"
 )
 event = st.vega_lite_chart(

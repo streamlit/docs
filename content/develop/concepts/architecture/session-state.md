@@ -268,7 +268,7 @@ Streamlit **does not allow** setting widget values via the Session State API for
 - File and media inputs: `st.file_uploader`, `st.camera_input`, and `st.audio_input`.
 - `st.data_editor`.
 - The `key` of `st.form`.
-- Chart selections in `st.altair_chart`, `st.vega_lite_chart`, `st.echarts_chart`, `st.plotly_chart`, and `st.pydeck_chart`.
+- Chart selections in `st.echarts_chart`, `st.altair_chart`, `st.vega_lite_chart`, `st.plotly_chart`, and `st.pydeck_chart`.
 
 </Important>
 
@@ -325,5 +325,6 @@ When `runner.enforceSerializableSessionState` is set to `true`, Session State im
 Here are some limitations to keep in mind when using Session State:
 
 - Session State exists for as long as the tab is open and connected to the Streamlit server. If the connection drops briefly, the tab reconnects to its existing session, which the server keeps for up to `server.disconnectedSessionTTL` seconds (120 by default). As soon as you close or reload the tab, everything stored in Session State is lost.
-- Session State is not persisted. If the Streamlit server crashes, then everything stored in Session State gets wiped
+- Session State is not persisted. If the Streamlit server crashes, then everything stored in Session State gets wiped.
+- Unlike Session State (which is isolated per user session), module-level variables in imported Python modules persist across reruns for the lifetime of the server process and are shared across all user sessions, because Python caches imported modules rather than re-executing them on every rerun. Use `st.session_state` for per-session state.
 - For caveats and limitations with the Session State API, please see the [API limitations](/develop/api-reference/caching-and-state/st.session_state#caveats-and-limitations).

@@ -79,6 +79,12 @@ for key in st.session_state.keys():
 
 Session State can also be cleared by selecting "**Clear cache**" from the app menu, followed by rerunning the app. "**Clear cache**" is a [developer option](/develop/concepts/architecture/app-chrome#developer-options).
 
+<Note>
+
+Deleting a widget's key from `st.session_state` does not reset the frontend widget. To programmatically reset or change a widget's value, assign the desired value to `st.session_state[key]` before calling the widget command (or inside a callback). For details, see [Calling a widget command when the widget already exists](/develop/concepts/architecture/widget-behavior#calling-a-widget-command-when-the-widget-already-exists).
+
+</Note>
+
 ### Session State and Widget State association
 
 Every widget with a key is automatically added to Session State:
