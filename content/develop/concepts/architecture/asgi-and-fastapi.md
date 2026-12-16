@@ -1,16 +1,17 @@
 ---
 title: ASGI and FastAPI integration
 slug: /develop/concepts/architecture/asgi-and-fastapi
-description: Use st.App to mount Streamlit inside an existing FastAPI or Starlette service, add custom REST and webhook routes, attach ASGI middleware, configure error monitoring, and run with Uvicorn.
-keywords: st.App, ASGI, FastAPI, Starlette, Uvicorn, mount Streamlit in FastAPI, custom routes, webhooks, REST API, middleware, lifespan, on_script_error, Sentry, programmatic secrets
+description: Use st.App to mount Streamlit inside an existing FastAPI or Starlette service, mount FastAPI or other ASGI apps inside Streamlit, add custom REST and webhook routes, attach ASGI middleware, configure error monitoring, and run with Uvicorn.
+keywords: st.App, ASGI, FastAPI, Starlette, Uvicorn, mount Streamlit in FastAPI, mount FastAPI in Streamlit, custom routes, webhooks, REST API, middleware, lifespan, on_script_error, Sentry, programmatic secrets
 ---
 
 # ASGI and FastAPI integration
 
-Streamlit's server is built on [Starlette](https://www.starlette.io/) and runs on [Uvicorn](https://www.uvicorn.org/). With [`st.App`](/develop/api-reference/server/st.app), your Streamlit app is a standard ASGI application that you can:
+Streamlit's server is built on [Starlette](https://www.starlette.io/) and runs on [Uvicorn](https://www.uvicorn.org/). With [`st.App`](/develop/api-reference/server/st.app), your Streamlit app is a standard ASGI application—and mounting works in **both directions**:
 
-- **Mount inside an existing FastAPI or Starlette service** to serve your API and Streamlit UI from a single process.
-- **Extend with custom HTTP routes** (REST endpoints, webhooks, health checks) and **ASGI middleware** without setting up a reverse proxy.
+- **Mount Streamlit inside an existing FastAPI or Starlette service** when your API owns `/` and Streamlit runs at a subpath (such as `/dashboard`).
+- **Mount a FastAPI or other ASGI app inside `st.App`** when Streamlit owns `/` and you want a typed REST API, OpenAPI docs, or another ASGI service at a subpath (such as `/api` or `/socket.io`).
+- **Extend `st.App` directly** with Starlette `Route` handlers (REST endpoints, webhooks, health checks) and **ASGI middleware** without setting up a reverse proxy.
 - **Configure programmatically** with `lifespan` hooks, `secrets`, `on_script_error` monitoring (such as Sentry), and self-contained `app.run()` launchers.
 
 ## Mount Streamlit inside an existing FastAPI app
@@ -63,6 +64,42 @@ If you do not need custom startup logic of your own, you can pass `streamlit_app
 ### Share business logic cleanly between FastAPI and Streamlit
 
 Place shared queries, Pydantic models, and service functions in a separate Python module (for example, `services.py`) imported by both `main.py` and `dashboard.py`. Avoid importing `main.py` back into `dashboard.py`, which would create a circular import during script reruns.
+
+## Mount a FastAPI or ASGI app inside `st.App`
+
+Mounting also works in the reverse direction. When Streamlit owns the root URL (`/`) and you want to serve a FastAPI service (complete with Pydantic validation and OpenAPI docs) or any other ASGI app alongside it, pass Starlette's `Mount` in `st.App(..., routes=[...])`:
+
+```python
+# asgi_app.py
+from pathlib import Path
+
+from fastapi import FastAPI
+from starlette.routing import Mount
+import streamlit as st
+
+from services import get_summary
+
+api = FastAPI(title="Analytics API")
+
+
+@api.get("/summary")
+async def summary():
+    return get_summary()
+
+
+app = st.App(
+    Path(__file__).with_name("streamlit_app.py"),
+    routes=[Mount("/api", app=api)],
+)
+```
+
+Launch with `streamlit run asgi_app.py` (or `uvicorn asgi_app:app --host 0.0.0.0 --port 8501`). Streamlit is served at `http://localhost:8501/`, your FastAPI endpoint at `http://localhost:8501/api/summary`, and interactive OpenAPI docs at `http://localhost:8501/api/docs`.
+
+<Note>
+
+Starlette's `Mount` does not automatically run a mounted sub-app's `lifespan`. If your mounted FastAPI app defines its own `lifespan` hook (for example, to open and close a database pool), enter it inside `st.App`'s `lifespan` with `async with api.router.lifespan_context(api): yield`.
+
+</Note>
 
 ## Add REST, webhook, and health routes directly to `st.App`
 
