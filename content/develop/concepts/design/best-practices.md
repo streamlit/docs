@@ -43,7 +43,7 @@ Many popular community components now have native equivalents. Community compone
 | Cookie managers for sign-in | [`st.login`](/develop/api-reference/user/st.login) and [`st.user`](/develop/api-reference/user/st.user)                                                                                        |
 | Hand-built pagination       | [`st.pagination`](/develop/api-reference/widgets/st.pagination)                                                                                                                                |
 
-A community component is still the right choice for behavior Streamlit doesn't provide, like pivot tables, per-column filter menus, or JavaScript callbacks in ECharts options. Before adopting one, check that it's actively maintained and compatible with your Streamlit version.
+For multi-dimensional pivot tables, subtotals, and hierarchical row grouping, use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) package from the Streamlit team (see [Build interactive pivot tables with `streamlit-pivot`](/develop/tutorials/elements/interactive-pivot-tables)). A community component is still the right choice for other specialized behavior Streamlit doesn't provide, like per-column filter menus or JavaScript callbacks in ECharts options. Before adopting one, check that it's actively maintained and compatible with your Streamlit version.
 
 ## Style your app with theming
 

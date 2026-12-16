@@ -733,6 +733,8 @@ site_menu:
     url: /develop/tutorials/elements/dataframe-approval-queue
   - category: Develop / Tutorials / Elements / Browse and filter large tables without freezing
     url: /develop/tutorials/elements/large-tables-lazy-and-pagination
+  - category: Develop / Tutorials / Elements / Build interactive pivot tables with streamlit-pivot
+    url: /develop/tutorials/elements/interactive-pivot-tables
   - category: Develop / Tutorials / Execution flow
     url: /develop/tutorials/execution-flow
   - category: Develop / Tutorials / Execution flow / Handle slow calculations in interactive apps
@@ -947,6 +949,9 @@ site_menu:
     visible: false
   - category: Knowledge base / FAQ / Can I build CRUD apps, approval queues, and database writeback in Streamlit?
     url: /knowledge-base/using-streamlit/crud-approvals-and-writeback
+    visible: false
+  - category: Knowledge base / FAQ / How do I build interactive pivot tables and grouped tables in Streamlit?
+    url: /knowledge-base/using-streamlit/interactive-pivot-tables
     visible: false
   - category: Knowledge base / Installing dependencies
     url: /knowledge-base/dependencies

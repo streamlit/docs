@@ -30,3 +30,4 @@ Here are some frequently asked questions about using Streamlit. If you feel some
 - [How do I build cross-filtering dashboards in Streamlit?](/knowledge-base/using-streamlit/cross-filtering-dashboards)
 - [Is Streamlit WCAG 2.2 AA accessible?](/knowledge-base/using-streamlit/accessibility-wcag-compliance)
 - [Can I build CRUD apps, approval queues, and database writeback in Streamlit?](/knowledge-base/using-streamlit/crud-approvals-and-writeback)
+- [How do I build interactive pivot tables and grouped tables in Streamlit?](/knowledge-base/using-streamlit/interactive-pivot-tables)
