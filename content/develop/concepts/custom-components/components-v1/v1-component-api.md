@@ -145,11 +145,7 @@ Clone the [component-template GitHub repo](https://github.com/streamlit/componen
    streamlit run my_component/example.py # run the example
    ```
 
-After running the steps above, you should see a Streamlit app in your browser that looks like this:
-
-![Streamlit Component Example App](/images/component_demo_example.png)
-
-The example app from the template shows how bi-directional communication is implemented. The Streamlit Component displays a button (`Python → JavaScript`), and the end-user can click the button. Each time the button is clicked, the JavaScript front-end increments the counter value and passes it back to Python (`JavaScript → Python`), which is then displayed by Streamlit (`Python → JavaScript`).
+After running the steps above, a Streamlit app opens in your browser showing the template component. The example app from the template shows how bi-directional communication is implemented. The Streamlit Component displays a button (`Python → JavaScript`), and the end-user can click the button. Each time the button is clicked, the JavaScript front-end increments the counter value and passes it back to Python (`JavaScript → Python`), which is then displayed by Streamlit (`Python → JavaScript`).
 
 ### Frontend
 

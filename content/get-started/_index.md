@@ -51,5 +51,5 @@ button={{
         link: "https://30days.streamlit.app/",
         target: "_blank",
       }}
-image="/30days.png"
+image="/images/get-started/30days.png"
 />

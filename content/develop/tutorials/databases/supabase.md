@@ -19,27 +19,11 @@ Community-built connections, such as the [Streamlit Supabase Connector](https://
 
 ## Sign in to Supabase and create a project
 
-First, head over to [Supabase](https://app.supabase.io/) and sign up for a free account using your GitHub.
-
-<Flex>
-<Image caption="Sign in with GitHub" src="/images/databases/supabase-1.png" />
-<Image caption="Authorize Supabase" src="/images/databases/supabase-2.png" />
-</Flex>
-
-Once you're signed in, you can create a project.
-
-<Flex>
-<Image caption="Your Supabase account" src="/images/databases/supabase-3.png" />
-<Image caption="Create a new project" src="/images/databases/supabase-4.png" />
-</Flex>
-
-Your screen should look like this once your project has been created:
-
-<Image src="/images/databases/supabase-5.png" />
+First, head over to [Supabase](https://app.supabase.io/), sign up for a free account, and create a new project.
 
 <Important>
 
-Make sure to note down your Project API Key and Project URL highlighted in the above screenshot. ☝️
+Make sure to note down your **Project API Key** and **Project URL** from your project's settings (**Settings → API**).
 
 You will need these to connect to your Supabase instance from Streamlit.
 
@@ -47,12 +31,7 @@ You will need these to connect to your Supabase instance from Streamlit.
 
 ## Create a Supabase database
 
-Now that you have a project, you can create a database and populate it with some sample data. To do so, click on the **SQL editor** button on the same project page, followed by the **New query** button in the SQL editor.
-
-<Flex>
-<Image caption="Open the SQL editor" src="/images/databases/supabase-6.png" />
-<Image caption="Create a new query" src="/images/databases/supabase-7.png" />
-</Flex>
+Now that you have a project, you can create a database and populate it with some sample data. To do so, click on the **SQL Editor** button on the project page, followed by the **New query** button in the SQL editor.
 
 In the SQL editor, enter the following queries to create a database and a table with some example values:
 
@@ -66,11 +45,6 @@ INSERT INTO mytable VALUES ('Mary', 'dog'), ('John', 'cat'), ('Robert', 'bird');
 ```
 
 Click **Run** to execute the queries. To verify that the queries were executed successfully, click on the **Table Editor** button on the left menu, followed by your newly created table `mytable`.
-
-<Flex>
-<Image caption="Write and run your queries" src="/images/databases/supabase-8.png" />
-<Image caption="View your table in the Table Editor" src="/images/databases/supabase-9.png" />
-</Flex>
 
 With your Supabase database created, you can now connect to it from Streamlit!
 
@@ -97,8 +71,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 ## Copy your app secrets to the cloud
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
-
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
 
 ## Add st-supabase-connection to your requirements file
 
@@ -141,9 +113,7 @@ for row in rows.data:
 
 See `st.connection` above? This handles secrets retrieval, setup, query caching and retries. By default, `query()` results are cached without expiring. In this case, we set `ttl="10m"` to ensure the query result is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example table we created above), your app should look like this:
-
-![Finished app screenshot](/images/databases/supabase-10.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 As Supabase uses PostgreSQL under the hood, you can also connect to Supabase by using the connection string Supabase provides under Settings > Databases. From there, you can refer to the [PostgreSQL tutorial](/develop/tutorials/databases/postgresql) to connect to your database.
 

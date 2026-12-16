@@ -93,17 +93,15 @@ st.session_state.key = 'value2'     # Attribute API
 st.session_state['key'] = 'value2'  # Dictionary like API
 ```
 
-Streamlit throws an exception if an uninitialized variable is accessed:
+Streamlit throws a `KeyError` exception if an uninitialized variable is accessed:
 
 ```python
 import streamlit as st
 
 st.write(st.session_state['value'])
 
-# Throws an exception!
+# Throws a KeyError: 'st.session_state has no key "value". Did you forget to initialize it?'
 ```
-
-![state-uninitialized-exception](/images/state_uninitialized_exception.png)
 
 Let's now take a look at a few examples that illustrate how to add Session State to our Counter app.
 
@@ -284,8 +282,6 @@ if 'my_button' not in st.session_state:
 st.button('Submit', key='my_button')
 ```
 
-<Image alt="state-button-exception" src="/images/state_button_exception.png" clean />
-
 ### Serializable Session State
 
 Serialization refers to the process of converting an object or data structure into a format that can be persisted and shared, and allowing you to recover the data’s original structure. Python’s built-in [pickle](https://docs.python.org/3/library/pickle.html) module serializes Python objects to a byte stream ("pickling") and deserializes the stream into an object ("unpickling").
@@ -308,11 +304,9 @@ import streamlit as st
 def unserializable_data():
 		return lambda x: x
 
-#👇 results in an exception when enforceSerializableSessionState is on
+#👇 results in an UnserializableSessionStateError when enforceSerializableSessionState is on
 st.session_state.unserializable = unserializable_data()
 ```
-
-<Image alt="UnserializableSessionStateError" src="/images/unserializable-session-state-error.png" clean />
 
 <Warning>
 

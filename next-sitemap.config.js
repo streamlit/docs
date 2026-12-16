@@ -6,5 +6,5 @@ module.exports = {
   // and made the sitemap differ on every push. Omit it so the sitemap changes
   // only when the set of URLs changes.
   autoLastmod: false,
-  exclude: ["/menu", "/.keep", "/style-guide", "/index", "/develop"],
+  exclude: ["/style-guide", "/develop"],
 };

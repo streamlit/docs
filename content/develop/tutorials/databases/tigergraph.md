@@ -15,13 +15,7 @@ This guide explains how to securely access a TigerGraph database from Streamlit 
 
 First, follow the official tutorials to create a TigerGraph instance in TigerGraph Cloud, either as a [blog](https://www.tigergraph.com/blog/getting-started-with-tigergraph-3-0/) or a [video](https://www.youtube.com/watch?v=NtNW2e8MfCQ). Note your username, password, and subdomain.
 
-For this tutorial, we will be using the COVID-19 starter kit. When setting up your solution, select the “COVID-19 Analysis" option.
-
-![TG_Cloud_COVID19](/images/databases/tigergraph-1.png)
-
-Once it is started, ensure your data is downloaded and queries are installed.
-
-![TG_Cloud_Schema](/images/databases/tigergraph-2.png)
+For this tutorial, we will be using the COVID-19 starter kit. When setting up your solution, select the “COVID-19 Analysis" option. Once it is started, ensure your data is downloaded and queries are installed.
 
 ## Add username and password to your local app secrets
 
@@ -46,8 +40,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 ## Copy your app secrets to the cloud
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on Edit Secrets. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
-
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
 
 ## Add PyTigerGraph to your requirements file
 
@@ -89,6 +81,4 @@ for key, val in items[1].items():
 
 See `st.cache_data` above? Without it, Streamlit would run the query every time the app reruns (e.g. on a widget interaction). With `st.cache_data`, it only runs when the query changes or after 10 minutes (that's what `ttl` is for). Watch out: If your database updates more frequently, you should adapt `ttl` or remove caching so viewers always see the latest data. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example data we created above), your app should look like this:
-
-![Final_App](/images/databases/tigergraph-3.png)
+Running the app displays the patient with the most direct infections and their attributes.

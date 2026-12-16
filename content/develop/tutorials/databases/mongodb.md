@@ -53,8 +53,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
 
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
-
 ## Add PyMongo to your requirements file
 
 Add the [PyMongo](https://github.com/mongodb/mongo-python-driver) package to your `requirements.txt` file, preferably pinning its version (replace `x.x.x` with the version you want installed):
@@ -100,6 +98,4 @@ for item in items:
 
 See `st.cache_data` above? Without it, Streamlit would run the query every time the app reruns (e.g. on a widget interaction). With `st.cache_data`, it only runs when the query changes or after 10 minutes (that's what `ttl` is for). Watch out: If your database updates more frequently, you should adapt `ttl` or remove caching so viewers always see the latest data. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example data we created above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).

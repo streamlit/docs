@@ -20,34 +20,20 @@ to [skip to the next step](#create-access-keys).
 
 </Note>
 
-First, [sign up for AWS](https://aws.amazon.com/) or log in. Go to the [S3 console](https://s3.console.aws.amazon.com/s3/home) and create a new bucket:
+First, [sign up for AWS](https://aws.amazon.com/) or log in. Go to the [S3 console](https://s3.console.aws.amazon.com/s3/home), create a new bucket, and note down its **AWS Region** for later (for example, `us-east-1`).
 
-<Flex>
-<Image alt="AWS screenshot 1" src="/images/databases/aws-1.png" />
-<Image alt="AWS screenshot 2" src="/images/databases/aws-2.png" />
-</Flex>
+Next, navigate to the **Upload** section of your new bucket and upload a CSV file named `myfile.csv` with the following example data:
 
-Navigate to the upload section of your new bucket:
-
-<Flex>
-<Image alt="AWS screenshot 3" src="/images/databases/aws-3.png" />
-<Image alt="AWS screenshot 4" src="/images/databases/aws-4.png" />
-</Flex>
-
-And note down the "AWS Region" for later. In this example, it's `us-east-1`, but it may differ for you.
-
-Next, upload the following CSV file, which contains some example data:
-
-<Download href="/images/databases/myfile.csv">myfile.csv</Download>
+```csv filename="myfile.csv"
+Owner,Pet
+Mary,dog
+John,cat
+Robert,bird
+```
 
 ## Create access keys
 
-Go to the [AWS console](https://console.aws.amazon.com/), create access keys as shown below and copy the "Access Key ID" and "Secret Access Key":
-
-<Flex>
-<Image alt="AWS screenshot 5" src="/images/databases/aws-5.png" />
-<Image alt="AWS screenshot 6" src="/images/databases/aws-6.png" />
-</Flex>
+Go to the [AWS IAM console](https://console.aws.amazon.com/iam/), create an access key, and copy the **Access Key ID** and **Secret Access Key**.
 
 <Tip>
 
@@ -79,8 +65,6 @@ Be sure to replace `xxx` above with the values you noted down earlier, and add t
 ## Copy your app secrets to the cloud
 
 To host your app on Streamlit Community Cloud, you will need to pass your credentials to your deployed app via secrets. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` above into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
-
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
 
 ## Add FilesConnection and s3fs to your requirements file
 
@@ -114,6 +98,4 @@ for row in df.itertuples():
 
 See `st.connection` above? This handles secrets retrieval, setup, result caching and retries. By default, `read()` results are cached without expiring. In this case, we set `ttl=600` to ensure the file contents is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example file given above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).

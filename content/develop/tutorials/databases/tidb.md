@@ -15,21 +15,9 @@ This guide explains how to securely access a **_remote_** TiDB database from Str
 
 ## Sign in to TiDB Cloud and create a cluster
 
-First, head over to [TiDB Cloud](https://tidbcloud.com/free-trial) and sign up for a free account, using either Google, GitHub, Microsoft or E-mail:
+First, head over to [TiDB Cloud](https://tidbcloud.com/free-trial) and sign up for a free account, using either Google, GitHub, Microsoft, or email.
 
-![Sign up TiDB Cloud](/images/databases/tidb-1.png)
-
-Once you've signed in, you will already have a TiDB cluster:
-
-![List clusters](/images/databases/tidb-2.png)
-
-You can create more clusters if you want to. Click the cluster name to enter cluster overview page:
-
-![Cluster overview](/images/databases/tidb-3.png)
-
-Then click **Connect** to easily get the connection arguments to access the cluster. On the popup, click **Generate Password** to set the password.
-
-![Get connection arguments](/images/databases/tidb-4.png)
+Once you've signed in, you will already have a TiDB cluster (and can create more clusters if you want). Click the cluster name to open its overview page, then click **Connect** to view the connection arguments and click **Generate Password** to set a password.
 
 <Important>
 
@@ -89,8 +77,6 @@ Add this file to `.gitignore` and don't commit it to your GitHub repo!
 
 As the `secrets.toml` file above is not committed to GitHub, you need to pass its content to your deployed app (on Streamlit Community Cloud) separately. Go to the [app dashboard](https://share.streamlit.io/) and in the app's dropdown menu, click on **Edit Secrets**. Copy the content of `secrets.toml` into the text area. More information is available at [Secrets management](/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
 
-![Secrets manager screenshot](/images/databases/edit-secrets.png)
-
 ## Add dependencies to your requirements file
 
 Add the [mysqlclient](https://github.com/PyMySQL/mysqlclient) and [SQLAlchemy](https://github.com/sqlalchemy/sqlalchemy) packages to your `requirements.txt` file, preferably pinning its version (replace `x.x.x` with the version you want installed):
@@ -123,9 +109,7 @@ for row in df.itertuples():
 
 See `st.connection` above? This handles secrets retrieval, setup, query caching and retries. By default, `query()` results are cached without expiring. In this case, we set `ttl=600` to ensure the query result is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching).
 
-If everything worked out (and you used the example table we created above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ## Connect with PyMySQL
 

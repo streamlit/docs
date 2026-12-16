@@ -145,16 +145,10 @@ export default {
     // Don't try to polyfill the fs module.
     configuration.resolve.fallback = { fs: false };
 
-    configuration.module.rules.push(
-      {
-        test: /\.md$/,
-        use: "frontmatter-markdown-loader",
-      },
-      {
-        test: /\.svg$/,
-        use: ["@svgr/webpack", "file-loader"],
-      },
-    );
+    configuration.module.rules.push({
+      test: /\.svg$/,
+      use: ["@svgr/webpack", "file-loader"],
+    });
     return configuration;
   },
 

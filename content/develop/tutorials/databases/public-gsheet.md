@@ -33,11 +33,6 @@ Create a spreadsheet with this example data and create a share link. The link sh
 
 </div>
 
-<Flex>
-<Image alt="screenshot 1" src="/images/databases/public-gsheet-1.png" />
-<Image alt="screenshot 1" src="/images/databases/public-gsheet-2.png" />
-</Flex>
-
 ## Add the Sheets URL to your local app secrets
 
 Your local Streamlit app will read secrets from a file `.streamlit/secrets.toml` in your app's root directory. Create this file if it doesn't exist yet and add the share link of your Google Sheet to it as shown below:
@@ -87,9 +82,7 @@ df = conn.read(
 
 In this case, we set `ttl="10m"` to ensure the query result is cached for no longer than 10 minutes. You can also set `ttl=0` to disable caching. Learn more in [Caching](/develop/concepts/architecture/caching). We've declared optional parameters `usecols=[0,1]` and `nrows=3` for `pandas` to use under the hood.
 
-If everything worked out (and you used the example table we created above), your app should look like this:
-
-![Finished app screenshot](/images/databases/streamlit-app.png)
+Running the app displays each row from the table (for example, `Mary has a 🐶`).
 
 ## Connecting to a Google Sheet from Community Cloud
 

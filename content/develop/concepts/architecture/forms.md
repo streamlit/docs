@@ -73,8 +73,6 @@ If a widget is not in a form, that widget will trigger a script rerun whenever a
 
 On the other hand if a widget is inside of a form, the script will not rerun when a user clicks or tabs out of that widget. For widgets inside a form, the script will rerun when the form is submitted and all widgets within the form will send their updated values to the Python backend.
 
-![Forms](/images/forms.gif)
-
 A user can submit a form using **Enter** on their keyboard if their cursor active in a widget that accepts keyed input. Within `st.number_input` and `st.text_input` a user presses **Enter** to submit the form. Within `st.text_area` a user presses **Ctrl+Enter**/**⌘+Enter** to submit the form.
 
 ![Keyboard-submit forms](/images/form-submit-keyboard.png)
