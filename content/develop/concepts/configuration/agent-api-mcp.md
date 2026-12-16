@@ -251,7 +251,7 @@ You can send `page` and `query_params` when you create a session, but `widget_st
 | `tree`          | The page's elements, grouped into the `main`, `sidebar`, `event` (dialogs and toasts), and `bottom` containers, with each container's children in order.                                                                                            |
 | `actions`       | The widgets the client can use now. `kind` is `"value"` for widgets that you set in `widget_state` and `"trigger"` for elements that you fire in `trigger`. Disabled widgets aren't listed.                                                         |
 
-Tables and Vega-based charts include a `data` field with their columns, row count, and a preview of the first rows. When an element has more rows than `server.agentPreviewRows`, `data.complete` is `false` and the client can fetch the full data from `data.url`. If the full data isn't available, `data.unavailable` explains why and there's no `data.url`.
+Tables, Vega-based charts, and `st.echarts_chart` charts built from one dataframe include a `data` field with their columns, row count, and a preview of the first rows. When an element has more rows than `server.agentPreviewRows`, `data.complete` is `false` and the client can fetch the full data from `data.url`. If the full data isn't available, `data.unavailable` explains why and there's no `data.url`.
 
 Some elements report a `support` field when a client can't fully use them:
 

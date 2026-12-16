@@ -9,19 +9,19 @@ keywords: Streamlit elements, charts, dataframes, selections, interactive compon
 
 <TileContainer layout="list">
 
-<RefCard href="/develop/tutorials/elements/annotate-an-altair-chart">
-
-<h5>Annotate an Altair chart</h5>
-
-Add annotations to an Altair chart.
-
-</RefCard>
-
 <RefCard href="/develop/tutorials/elements/cross-filtered-echarts-dashboard">
 
 <h5>Build a cross-filtered dashboard with ECharts</h5>
 
 Cross-filter sibling charts and tables with `st.echarts_chart`, URL-bound filters, `st.grid`, and parallel fragments.
+
+</RefCard>
+
+<RefCard href="/develop/tutorials/elements/annotate-an-altair-chart">
+
+<h5>Annotate an Altair chart</h5>
+
+Add annotations to an Altair chart.
 
 </RefCard>
 
