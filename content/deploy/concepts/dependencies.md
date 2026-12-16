@@ -1,8 +1,8 @@
 ---
 title: Managing dependencies when deploying your app
 slug: /deploy/concepts/dependencies
-description: Learn how to manage Python dependencies, requirements.txt files, and package installation when deploying Streamlit apps to cloud platforms.
-keywords: dependencies, requirements.txt, pip, python packages, deployment, environment, installation
+description: Learn how to manage Python dependencies with requirements.txt or uv and pyproject.toml when deploying Streamlit apps to cloud platforms.
+keywords: dependencies, requirements.txt, pip, uv, pyproject.toml, uv.lock, python packages, deployment, environment, installation
 ---
 
 # Managing dependencies when deploying your app
@@ -86,4 +86,4 @@ uv sync --no-dev
 uv run --no-dev streamlit run streamlit_app.py --server.headless=true
 ```
 
-Streamlit Community Cloud natively detects `uv.lock` and uses it automatically. For a full production project setup including optional extras, linting, type checking, and tests, see [Project setup](/develop/concepts/design/project-setup).
+Streamlit Community Cloud natively detects `uv.lock` and installs your dependencies with `uv` automatically. Make sure `uv.lock` is committed — Community Cloud treats a standalone `pyproject.toml` without `uv.lock` as a Poetry project. For a full production project setup including optional extras, linting, type checking, and tests, see [Project setup](/develop/concepts/design/project-setup).

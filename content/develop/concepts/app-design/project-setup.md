@@ -163,4 +163,4 @@ uv sync --no-dev
 uv run --no-dev streamlit run streamlit_app.py --server.headless=true
 ```
 
-If you deploy to Streamlit Community Cloud, it automatically detects and uses `uv.lock` when present. For more deployment options, see [Managing dependencies when deploying your app](/deploy/concepts/dependencies).
+If you deploy to Streamlit Community Cloud, commit `uv.lock` so Community Cloud installs your dependencies with `uv` (a standalone `pyproject.toml` without `uv.lock` is treated as a Poetry project). For more deployment options, see [Managing dependencies when deploying your app](/deploy/concepts/dependencies).
