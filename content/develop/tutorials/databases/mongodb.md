@@ -20,7 +20,7 @@ to [skip to the next step](#add-username-and-password-to-your-local-app-secrets)
 
 </Note>
 
-First, follow the official tutorials to [install MongoDB](https://docs.mongodb.com/guides/server/install/), [set up authentication](https://docs.mongodb.com/guides/server/auth/) (note down the username and password!), and [connect to the MongoDB instance](https://docs.mongodb.com/guides/server/drivers/). Once you are connected, open the `mongo` shell and enter the following two commands to create a collection with some example values:
+First, follow the official tutorials to [install MongoDB](https://www.mongodb.com/docs/manual/installation/), [set up authentication](https://www.mongodb.com/docs/manual/core/authentication/) (note down the username and password!), and [connect to the MongoDB instance](https://www.mongodb.com/docs/drivers/). Once you are connected, open the `mongo` shell and enter the following two commands to create a collection with some example values:
 
 ```sql
 use mydb
