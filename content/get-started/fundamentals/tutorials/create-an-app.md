@@ -246,7 +246,7 @@ Uber's busiest hours are in New York City.
 
 To draw this diagram we used Streamlit's native `bar_chart()` method, but it's
 important to know that Streamlit supports more advanced charting libraries like
-Altair and Apache ECharts, as well as Plotly, Matplotlib, and more. For a full
+Apache ECharts and Altair, as well as Plotly, Matplotlib, and more. For a full
 list, see [supported charting libraries](/develop/api-reference/charts). For
 help choosing one, see [Choosing and using charts](/develop/concepts/design/charts). For Bokeh
 charts, use the [`streamlit-bokeh`](https://github.com/streamlit/streamlit-bokeh)

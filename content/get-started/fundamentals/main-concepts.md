@@ -236,7 +236,7 @@ st.table(dataframe)
 
 ### Draw charts and maps
 
-Streamlit supports several popular data charting libraries like [Matplotlib,
+Streamlit supports several popular data charting libraries like [Apache ECharts,
 Altair, deck.gl, and more](/develop/api-reference#chart-elements). In this section, you'll
 add a bar chart, line chart, and a map to your app.
 

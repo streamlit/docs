@@ -719,10 +719,10 @@ site_menu:
   - category: Develop / Tutorials / Elements
     url: /develop/tutorials/elements
   - category: Develop / Tutorials / Elements / CHARTS
-  - category: Develop / Tutorials / Elements / Annotate an Altair chart
-    url: /develop/tutorials/elements/annotate-an-altair-chart
   - category: Develop / Tutorials / Elements / Build a cross-filtered dashboard with ECharts
     url: /develop/tutorials/elements/cross-filtered-echarts-dashboard
+  - category: Develop / Tutorials / Elements / Annotate an Altair chart
+    url: /develop/tutorials/elements/annotate-an-altair-chart
   - category: Develop / Tutorials / Elements / DATAFRAMES
   - category: Develop / Tutorials / Elements / Get dataframe row-selections
     url: /develop/tutorials/elements/dataframe-row-selections

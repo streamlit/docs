@@ -405,6 +405,19 @@ st.map(my_data_frame)
 ```
 
 </RefCard>
+<RefCard href="/develop/api-reference/charts/st.echarts_chart">
+
+<Image pure alt="screenshot" src="/images/api/echarts_chart.jpg" />
+
+<h4>ECharts</h4>
+
+Display an interactive Apache ECharts chart—the recommended command for dashboards and most charts.
+
+```python
+st.echarts_chart(my_echarts_option)
+```
+
+</RefCard>
 <RefCard href="/develop/api-reference/charts/st.altair_chart">
 <Image pure alt="screenshot" src="/images/api/vega_lite_chart.jpg" />
 
@@ -414,19 +427,6 @@ Display a chart using the Altair library.
 
 ```python
 st.altair_chart(my_altair_chart)
-```
-
-</RefCard>
-<RefCard href="/develop/api-reference/charts/st.echarts_chart">
-
-<Image pure alt="screenshot" src="/images/api/echarts_chart.jpg" />
-
-<h4>ECharts</h4>
-
-Display an interactive Apache ECharts chart, including sankey, gauge, network, and other chart types.
-
-```python
-st.echarts_chart(my_echarts_option)
 ```
 
 </RefCard>

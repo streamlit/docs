@@ -1,18 +1,20 @@
 ---
 title: Chart elements
 slug: /develop/api-reference/charts
-description: Create interactive data visualizations with Streamlit's charting capabilities including simple charts, advanced visualization libraries, and community components.
+description: Create interactive data visualizations with Streamlit's native chart elements, including Apache ECharts, simple charts, Altair, Vega-Lite, Plotly, PyDeck, Mermaid, Graphviz, and Matplotlib.
 keywords: charts, visualization, echarts, matplotlib, vega-lite, dashboards, cross-filtering, deck.gl, altair, plotly, bokeh, pydeck, graphviz, maps, line chart, bar chart, area chart, scatter chart
 ---
 
 # Chart elements
 
 Streamlit's native charts cover nearly every visual a data app or dashboard
-needs. The simple chart commands, like `st.line_chart` and `st.bar_chart`, give
-you a chart from a dataframe in one line. For more control, use
-[Vega-Lite](https://vega.github.io/vega-lite/) through Altair, or
-[Apache ECharts](https://echarts.apache.org/) for chart types like sankey
-diagrams, gauges, and network graphs. Streamlit also supports Plotly,
+needs. [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart)
+([Apache ECharts](https://echarts.apache.org/)) is the recommended command for
+new charts and dashboards, from simple line and bar charts to sankey diagrams,
+gauges, and network graphs. For a quick one-line chart from a dataframe without
+customization, use the simple chart commands like `st.line_chart` and
+`st.bar_chart`. Streamlit also supports
+[Vega-Lite](https://vega.github.io/vega-lite/) through Altair, Plotly,
 Matplotlib, [deck.gl](https://github.com/uber/deck.gl) maps, and Mermaid and
 Graphviz diagrams. Plotly and Matplotlib are optional packages; install them
 with `pip install "streamlit[charts]"`.
@@ -91,6 +93,19 @@ st.map(my_data_frame)
 ## Advanced chart elements
 
 <TileContainer>
+<RefCard href="/develop/api-reference/charts/st.echarts_chart">
+
+<Image pure alt="screenshot" src="/images/api/echarts_chart.jpg" />
+
+<h4>ECharts</h4>
+
+Display an interactive Apache ECharts chart—the recommended command for dashboards and most charts.
+
+```python
+st.echarts_chart(my_echarts_option)
+```
+
+</RefCard>
 <RefCard href="/develop/api-reference/charts/st.altair_chart">
 <Image pure alt="screenshot" src="/images/api/vega_lite_chart.jpg" />
 
@@ -100,19 +115,6 @@ Display a chart using the Altair library.
 
 ```python
 st.altair_chart(my_altair_chart)
-```
-
-</RefCard>
-<RefCard href="/develop/api-reference/charts/st.echarts_chart">
-
-<Image pure alt="screenshot" src="/images/api/echarts_chart.jpg" />
-
-<h4>ECharts</h4>
-
-Display an interactive Apache ECharts chart, including sankey, gauge, network, and other chart types.
-
-```python
-st.echarts_chart(my_echarts_option)
 ```
 
 </RefCard>
