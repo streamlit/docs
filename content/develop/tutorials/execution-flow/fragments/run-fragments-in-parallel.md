@@ -2,7 +2,7 @@
 title: Speed up your app with parallel fragments
 slug: /develop/tutorials/execution-flow/run-fragments-in-parallel
 description: Learn how to run Streamlit fragments concurrently with parallel=True to load slow, independent operations like database queries and API calls at the same time.
-keywords: parallel fragments, st.fragment, parallel, concurrency, threading, performance, slow queries, api calls, execution flow, app performance, st.skeleton
+keywords: parallel fragments, st.fragment, parallel, concurrency, threading, performance, slow queries, api calls, execution flow, app performance, st.skeleton, st.grid
 ---
 
 # Speed up your app with parallel fragments
@@ -15,11 +15,14 @@ Not every slow operation is a good candidate for `parallel=True`. Before marking
 - Two database queries against unrelated tables, such as loading a product catalog and loading a list of open support tickets.
 - Processing several independent items where each item runs on its own.
 
+Avoid `parallel=True` for pure-Python CPU-bound work on standard (GIL) Python builds — threads share the GIL, so CPU-heavy Python code doesn't overlap and busy workers can delay the page's first paint. Also note that `parallel=True` applies to full-app reruns; `run_every` triggers fragment-scoped reruns, which execute sequentially.
+
 ## Applied concepts
 
 - Use `@st.fragment(parallel=True)` to run slow, independent fragments concurrently during full-app reruns.
+- Lay out equal-width bordered cards in a responsive [`st.grid`](/develop/api-reference/layout/st.grid) that reflows cleanly as available width changes.
+- Paint the layout first with [`st.skeleton`](/develop/api-reference/status/st.skeleton) and [`st.spinner`](/develop/api-reference/status/st.spinner) so every card reserves its size on both initial load and fragment-only refreshes.
 - Store each fragment's result under its own Session State key to avoid race conditions.
-- Show loading feedback in place with [`st.skeleton`](/develop/api-reference/status/st.skeleton) and [`st.spinner`](/develop/api-reference/status/st.spinner).
 
 ## Prerequisites
 
@@ -34,7 +37,7 @@ Not every slow operation is a good candidate for `parallel=True`. Before marking
 
 ## Summary
 
-In this example, you'll build an app that loads data from three independent, slow sources. Without parallel fragments, the app waits for each source in turn, so the total load time is the sum of all three. By marking each source's fragment with `parallel=True`, the three loads run concurrently during a full-app rerun, and the app finishes in about the time of the slowest single source.
+In this example, you'll build a responsive card grid that loads data from three independent, slow sources. Without parallel fragments, the app waits for each source in turn, so the total load time is the sum of all three. By marking each source's fragment with `parallel=True`, the main script paints all three card frames and skeletons immediately, the three loads run concurrently during a full-app rerun, and the app finishes in about the time of the slowest single source.
 
 You'll simulate slow work with `time.sleep`, but in a real app these fragments would run database queries, call external APIs, or perform other independent, time-consuming work.
 
@@ -61,49 +64,70 @@ def slow_load(source_name, seconds):
     }
 
 
-st.title("Parallel data loading")
+st.title("Parallel data loading", anchor=False)
 
 
 @st.fragment(parallel=True)
 def load_sales():
-    st.button("Refresh sales")
-    with st.skeleton(height=100):
+    with st.skeleton():
         with st.spinner("Loading sales data..."):
             result = slow_load("Sales", 2.8)
         st.session_state["sales_result"] = result
-        st.metric("Sales", result["value"])
+        st.metric("Orders", result["value"])
         st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+        st.button(
+            "Refresh",
+            icon=":material/refresh:",
+            type="tertiary",
+            key="refresh_sales",
+        )
 
 
 @st.fragment(parallel=True)
 def load_traffic():
-    st.button("Refresh traffic")
-    with st.skeleton(height=100):
+    with st.skeleton():
         with st.spinner("Loading traffic data..."):
             result = slow_load("Traffic", 1.9)
         st.session_state["traffic_result"] = result
-        st.metric("Traffic", result["value"])
+        st.metric("Visitors", result["value"])
         st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+        st.button(
+            "Refresh",
+            icon=":material/refresh:",
+            type="tertiary",
+            key="refresh_traffic",
+        )
 
 
 @st.fragment(parallel=True)
 def load_inventory():
-    st.button("Refresh inventory")
-    with st.skeleton(height=100):
+    with st.skeleton():
         with st.spinner("Loading inventory data..."):
             result = slow_load("Inventory", 1.2)
         st.session_state["inventory_result"] = result
-        st.metric("Inventory", result["value"])
+        st.metric("In stock", result["value"])
         st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+        st.button(
+            "Refresh",
+            icon=":material/refresh:",
+            type="tertiary",
+            key="refresh_inventory",
+        )
 
 
-cols = st.columns(3)
-with cols[0]:
-    load_sales()
-with cols[1]:
-    load_traffic()
-with cols[2]:
-    load_inventory()
+grid = st.grid(3, border=True)
+with grid.cell():
+    st.markdown("**Sales**")
+    with st.skeleton(height=140):
+        load_sales()
+with grid.cell():
+    st.markdown("**Traffic**")
+    with st.skeleton(height=140):
+        load_traffic()
+with grid.cell():
+    st.markdown("**Inventory**")
+    with st.skeleton(height=140):
+        load_inventory()
 ```
 
 </Collapse>
@@ -161,7 +185,7 @@ with cols[2]:
 1. Add a title to your app.
 
    ```python
-   st.title("Parallel data loading")
+   st.title("Parallel data loading", anchor=False)
    ```
 
 ### Define parallel fragments for each data source
@@ -175,7 +199,7 @@ Each data source is independent, so each one is a good candidate for its own par
    def load_sales():
        result = slow_load("Sales", 2.8)
        st.session_state["sales_result"] = result
-       st.metric("Sales", result["value"])
+       st.metric("Orders", result["value"])
        st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
    ```
 
@@ -190,7 +214,7 @@ Each data source is independent, so each one is a good candidate for its own par
    def load_traffic():
        result = slow_load("Traffic", 1.9)
        st.session_state["traffic_result"] = result
-       st.metric("Traffic", result["value"])
+       st.metric("Visitors", result["value"])
        st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
 
 
@@ -198,79 +222,104 @@ Each data source is independent, so each one is a good candidate for its own par
    def load_inventory():
        result = slow_load("Inventory", 1.2)
        st.session_state["inventory_result"] = result
-       st.metric("Inventory", result["value"])
+       st.metric("In stock", result["value"])
        st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
    ```
 
-### Call your fragments
+### Call your fragments in a responsive grid
 
-1. Call each fragment in its own column.
+Use `st.grid(3, border=True)` to draw equal-width, bordered cards that automatically drop one column at a time on narrower screens. Drawing each card's border, title, and `st.skeleton(height=140)` in the main script paints the layout right away and holds each card at its final size while the fragments run concurrently.
+
+1. Create a bordered three-column grid and call each fragment inside an `st.skeleton` block.
 
    ```python
-   cols = st.columns(3)
-   with cols[0]:
-       load_sales()
-   with cols[1]:
-       load_traffic()
-   with cols[2]:
-       load_inventory()
+   grid = st.grid(3, border=True)
+   with grid.cell():
+       st.markdown("**Sales**")
+       with st.skeleton(height=140):
+           load_sales()
+   with grid.cell():
+       st.markdown("**Traffic**")
+       with st.skeleton(height=140):
+           load_traffic()
+   with grid.cell():
+       st.markdown("**Inventory**")
+       with st.skeleton(height=140):
+           load_inventory()
    ```
 
-   Each fragment renders its metric into its own column. Because each fragment is called inside a column context manager, the column is that fragment's main body (parallel fragments can't write to containers created outside their own body).
+   Each fragment renders inside its own grid cell (parallel fragments can't write to containers created outside their own body). Because `st.metric` is the first visible element each fragment writes, the outer skeleton holds the slot until `slow_load` returns and then swaps directly into the loaded metric.
 
 1. Save your `app.py` file, and view your running app.
 
-   Because the fragments run in parallel, your app loads in the time taken by the slowest one — in this case about three seconds. Try changing `parallel=True` to `parallel=False` (or removing it) to see the difference: the app will take about six seconds because the fragments run one after another.
+   All three bordered cards and their skeletons appear right away, then fill in card-by-card as each source finishes. Because the fragments run in parallel, your app finishes in about the time of the slowest source — around three seconds. Try changing `parallel=True` to `parallel=False` (or removing it) to see the difference: the app will take about six seconds because the fragments run one after another.
 
-### Add a refresh button with a skeleton and spinner
+### Add per-card refresh buttons and inner skeletons
 
-Right now, each fragment loads automatically on a full-app rerun, with no visual feedback while `slow_load` is working. Add a button to each fragment so a user can trigger a manual refresh, and wrap the load and display in `with st.skeleton(height=100):` and `with st.spinner(...):` to reserve layout space and show status text while data loads.
+A fragment's own rerun (triggered by a button inside the fragment) only runs the fragment body — it does not re-enter the outer `with st.skeleton(height=140):` block in the main script. To show a labeled skeleton during fragment-only refreshes too, wrap each fragment's body in an inner `with st.skeleton():` and `with st.spinner(...)`.
 
-1. Update `load_sales` to add a refresh button above the skeleton block.
+1. Update `load_sales` to add an inner skeleton, spinner label, and refresh button.
 
    ```python
    @st.fragment(parallel=True)
    def load_sales():
-       st.button("Refresh sales")
-       with st.skeleton(height=100):
+       with st.skeleton():
            with st.spinner("Loading sales data..."):
                result = slow_load("Sales", 2.8)
            st.session_state["sales_result"] = result
-           st.metric("Sales", result["value"])
+           st.metric("Orders", result["value"])
            st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+           st.button(
+               "Refresh",
+               icon=":material/refresh:",
+               type="tertiary",
+               key="refresh_sales",
+           )
    ```
 
-   Putting `with st.spinner(...)` inside `with st.skeleton(height=100):` shows the spinner message directly on the skeleton placeholder without adding a second loading indicator. Once `slow_load` finishes, `st.metric` and `st.caption` replace the skeleton in place.
+   The inner `with st.skeleton():` needs no `height` parameter: on a full-app run the outer skeleton sizes the card, and on a fragment-only rerun the previous content holds its size under the inner skeleton. Placing `with st.spinner(...)` inside the skeleton labels the skeleton placeholder itself without adding a second spinner.
 
 1. Update `load_traffic` and `load_inventory` the same way.
 
    ```python
    @st.fragment(parallel=True)
    def load_traffic():
-       st.button("Refresh traffic")
-       with st.skeleton(height=100):
+       with st.skeleton():
            with st.spinner("Loading traffic data..."):
                result = slow_load("Traffic", 1.9)
            st.session_state["traffic_result"] = result
-           st.metric("Traffic", result["value"])
+           st.metric("Visitors", result["value"])
            st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+           st.button(
+               "Refresh",
+               icon=":material/refresh:",
+               type="tertiary",
+               key="refresh_traffic",
+           )
 
 
    @st.fragment(parallel=True)
    def load_inventory():
-       st.button("Refresh inventory")
-       with st.skeleton(height=100):
+       with st.skeleton():
            with st.spinner("Loading inventory data..."):
                result = slow_load("Inventory", 1.2)
            st.session_state["inventory_result"] = result
-           st.metric("Inventory", result["value"])
+           st.metric("In stock", result["value"])
            st.caption(f"Elapsed time: {result['elapsed']:.2f} seconds")
+           st.button(
+               "Refresh",
+               icon=":material/refresh:",
+               type="tertiary",
+               key="refresh_inventory",
+           )
    ```
 
 1. Save your `app.py` file, and view your running app.
 
-   On initial load, all three columns show a labeled skeleton placeholder while their fragments run concurrently, replacing each skeleton as its load completes. Click any "**Refresh**" button to rerun just that fragment: it reloads its metric and elapsed time in place without affecting the other two columns.
+   On initial load, all three cards paint their borders, titles, and labeled skeletons immediately, then fill in as their parallel fragments complete. Click any card's **Refresh** button to rerun just that fragment: its inner skeleton covers the card while it reloads in place without affecting the other two cards.
 
 ## Next steps
 
-Replace the `slow_load` helper with your own slow operations, such as database queries or API calls. To learn more about parallel execution, including command restrictions and thread safety, see [Run fragments in parallel](/develop/concepts/architecture/fragments#run-fragments-in-parallel).
+- Replace `slow_load` with your own slow operations, such as database queries or API calls, and wrap them with [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) (for example, `@st.cache_data(ttl="5m", show_spinner="Loading sales data...")`). Inside `st.skeleton`, cached hits update in place without flashing a skeleton, and custom `show_spinner` text automatically labels the skeleton on cache misses.
+- If one card is much slower than the rest and you need controls (such as global filters) to stay responsive while it loads, place those controls in the main script rather than inside a fragment so they preempt the in-progress run.
+- To learn more about parallel execution, including command restrictions and thread safety, see [Run fragments in parallel](/develop/concepts/architecture/fragments#run-fragments-in-parallel).
