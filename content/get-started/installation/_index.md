@@ -29,14 +29,30 @@ _playground_!)
 
 ## Summary for experienced Python developers
 
-1. To set up your Python environment and test your installation, execute the following terminal commands:
+1. To set up your Python environment and test your installation, execute the following terminal commands (or use `uv pip install streamlit` / `uv add streamlit` if you use [`uv`](https://docs.astral.sh/uv/)):
 
    ```bash
    pip install streamlit
    streamlit hello
    ```
 
+1. For a production-ready repository layout with `uv`, `pyproject.toml`, Ruff, `ty`, `pytest`, and `AGENTS.md`, see [Project setup](/develop/concepts/design/project-setup) or the [`project-starter` template](https://github.com/streamlit/streamlit/tree/develop/lib/streamlit/.agents/skills/developing-with-streamlit/assets/templates/project-starter).
 1. Jump to our [Basic concepts](/get-started/fundamentals/main-concepts).
+
+### Optional extras
+
+Streamlit provides optional extras for server performance and common integrations:
+
+| Extra                    | What it adds                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `streamlit[performance]` | Faster HTTP parsing (`httptools`) and event-loop support (`uvloop`) for production deployments                                                                                                                                   |
+| `streamlit[auth]`        | OIDC authentication dependencies for [`st.login`](/develop/api-reference/user/st.login)                                                                                                                                          |
+| `streamlit[charts]`      | Optional charting libraries ([`st.pyplot`](/develop/api-reference/charts/st.pyplot), [`st.graphviz_chart`](/develop/api-reference/charts/st.graphviz_chart), [`st.plotly_chart`](/develop/api-reference/charts/st.plotly_chart)) |
+| `streamlit[pdf]`         | PDF display dependencies for [`st.pdf`](/develop/api-reference/media/st.pdf)                                                                                                                                                     |
+| `streamlit[snowflake]`   | Snowflake connector dependencies for [`st.connection("snowflake")`](/develop/api-reference/connections/st.connections.snowflakeconnection)                                                                                       |
+| `streamlit[sql]`         | SQLAlchemy dependencies for [`st.connection("sql")`](/develop/api-reference/connections/st.connections.sqlconnection)                                                                                                            |
+
+Combine extras as needed, for example `pip install "streamlit[performance,sql]"` or `uv add "streamlit[performance,sql]"`.
 
 <Tip>
 

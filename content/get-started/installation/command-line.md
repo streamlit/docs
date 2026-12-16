@@ -163,4 +163,5 @@ deactivate
 
 ## What's next?
 
-Read about our [Basic concepts](/get-started/fundamentals/main-concepts) to understand Streamlit's dataflow model.
+- Read about our [Basic concepts](/get-started/fundamentals/main-concepts) to understand Streamlit's dataflow model.
+- When you're ready to set up a maintainable repository with `uv`, `pyproject.toml`, optional extras, linting, type checking, and tests, see [Project setup](/develop/concepts/design/project-setup).
