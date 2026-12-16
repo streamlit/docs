@@ -15,7 +15,7 @@ Streamlit's server is built on [Starlette](https://www.starlette.io/) and runs o
 
 ## Mount Streamlit inside an existing FastAPI app
 
-Install `fastapi` and `uvicorn` (`pip install fastapi uvicorn`) if they are not already in your environment. When an existing FastAPI service already owns the root URL, database pools, or API routes, mount Streamlit at a subpath (such as `/dashboard`) and pass `streamlit_app.lifespan()` to FastAPI so Streamlit's runtime starts and shuts down cleanly:
+Install FastAPI (`pip install fastapi`; Uvicorn is already included with Streamlit) if it is not already in your environment. When an existing FastAPI service already owns the root URL, database pools, or API routes, mount Streamlit at a subpath (such as `/dashboard`) and pass `streamlit_app.lifespan()` to FastAPI so Streamlit's runtime starts and shuts down cleanly with the parent app:
 
 ```python
 # main.py
@@ -56,7 +56,7 @@ Your FastAPI endpoints are available at `http://localhost:8000/api/health` and y
 
 <Important>
 
-If you do not need custom startup logic of your own, you can pass `streamlit_app.lifespan()` directly: `fastapi_app = FastAPI(lifespan=streamlit_app.lifespan())`. Always wire `streamlit_app.lifespan()` into the parent ASGI app's lifespan; without it, Streamlit's background runtime does not start.
+If you do not need custom startup logic of your own, you can pass `streamlit_app.lifespan()` directly: `fastapi_app = FastAPI(lifespan=streamlit_app.lifespan())`. Wiring `streamlit_app.lifespan()` into the parent app ensures eager runtime startup at server boot, clean ASGI shutdown, and execution of any custom `st.App(..., lifespan=...)` hooks. If omitted, Streamlit falls back to lazily auto-starting the runtime on the first request (shutting down via `atexit`) and skips custom `st.App` lifespan hooks.
 
 </Important>
 
@@ -72,11 +72,18 @@ If Streamlit owns the root URL and you only need a handful of HTTP endpoints, at
 # asgi_app.py
 import streamlit as st
 from starlette.middleware import Middleware
-from starlette.middleware.gzip import GZipMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from services import get_summary
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return response
 
 
 async def summary_endpoint(request):
@@ -94,11 +101,11 @@ app = st.App(
         Route("/api/v1/summary", summary_endpoint, methods=["GET"]),
         Route("/webhooks/events", webhook_endpoint, methods=["POST"]),
     ],
-    middleware=[Middleware(GZipMiddleware, minimum_size=1000)],
+    middleware=[Middleware(SecurityHeadersMiddleware)],
 )
 ```
 
-User middleware runs before Streamlit's internal middleware. For an end-to-end WebSocket mounting example with `python-socketio`, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
+User middleware runs before Streamlit's internal middleware (which already handles selective gzip compression, so avoid adding Starlette's stock `GZipMiddleware`). For an end-to-end WebSocket mounting example with `python-socketio`, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 
 ## Configure error monitoring and programmatic secrets
 
@@ -163,7 +170,7 @@ You can launch an `st.App` module in three ways:
    app = st.App("streamlit_app.py")
 
    if __name__ == "__main__":
-       app.run(config={"server.port": 8501, "server.address": "0.0.0.0"})
+       app.run(config={"server.port": 8501})
    ```
 
 ## Constraints and production notes

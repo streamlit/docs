@@ -72,8 +72,8 @@ def job_status() -> None:
     if current_future is None:
         return
     if current_future.done():
-        st.session_state.job_result = current_future.result()
         st.session_state.job_future = None
+        st.session_state.job_result = current_future.result()
         st.rerun()  # Stop polling and display the final result
     with st.session_state.job_lock:
         done = st.session_state.job_progress["done"]
