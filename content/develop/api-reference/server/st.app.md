@@ -47,4 +47,6 @@ app = st.App(
 
 Avoid reserved Streamlit route prefixes (`/_stcore/`, `/media/`, `/component/`, `/static/`). If an existing FastAPI or Starlette service owns the root URL, see the `App.lifespan` method example in the API reference above to mount Streamlit at a subpath (for example `/dashboard`) and serve both UI and API from one process.
 
+For an end-to-end WebSocket mounting example, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
+
 <GitHubIssuesHint label="feature:st.App" name="st.App" />
