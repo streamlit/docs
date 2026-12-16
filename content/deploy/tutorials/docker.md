@@ -194,6 +194,12 @@ Let’s walk through each line of the Dockerfile :
    RUN pip3 install -r requirements.txt
    ```
 
+   <Tip>
+
+   For production containers, install `streamlit[performance]` (which adds `uvloop` and `httptools`) for faster HTTP and event-loop handling. If you plan to run multiple replicas behind a load balancer, enable cookie-based sticky sessions and set a shared `STREAMLIT_SERVER_COOKIE_SECRET` across replicas. See [Scaling and production deployment](/deploy/concepts/production-scaling).
+
+   </Tip>
+
 6. The [`EXPOSE`](https://docs.docker.com/engine/reference/builder/#expose) instruction informs Docker that the container listens on the specified network ports at runtime. Your container needs to listen to Streamlit’s (default) port 8501:
 
    ```docker

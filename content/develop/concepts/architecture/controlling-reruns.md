@@ -1,0 +1,172 @@
+---
+title: Controlling reruns
+slug: /develop/concepts/architecture/controlling-reruns
+description: Learn how Streamlit optimizes reruns automatically (incremental DOM updates, frontend message caching, client-side interactions) and how to scope, batch, or skip reruns with caching, fragments, callbacks, on_change="ignore", and forms.
+keywords: controlling reruns, avoid full script reruns, rerun model, top to bottom, frontend message cache, forward message cache, incremental updates, st.fragment, keyed fragment, st.rerun, on_change ignore, st.form, st.cache_data, partial reruns, targeted reruns
+---
+
+# Controlling reruns
+
+By default, Streamlit runs your Python script from top to bottom whenever a user interacts with a widget. That model is why Streamlit apps are short, readable, and easy for both humans and coding agents to build without wiring up manual event handlers or callback graphs.
+
+In practice, production Streamlit apps rarely recompute or redraw the entire page on every click. Between what Streamlit optimizes automatically and the built-in execution controls you can opt into, you decide how much code runs and when.
+
+<Tip>
+
+**Start with caching first.** Running a short Python script takes milliseconds—what actually slows a rerun down is repeating expensive database queries, data transformations, or model loads. Adding [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) (for data and computations) or [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) (for connections and ML models) prevents slow work from running again on every interaction. Add fragments, forms, or `on_change="ignore"` when you also want to scope or defer UI updates.
+
+</Tip>
+
+## What Streamlit optimizes automatically
+
+Even without adding any decorators or callbacks, a rerun does **not** reload the browser page or re-send every element from scratch:
+
+- **Incremental UI updates (no page reload):** Streamlit sends delta messages over a persistent WebSocket connection and patches only the elements that changed in the browser. Widgets and stateful elements (like dataframes and charts with a `key`) update in place and keep their state and scroll position.
+- **Frontend message cache:** Large unchanged elements—such as dataframes and charts—are hashed and cached in the browser. If a rerun emits the same element again, Streamlit sends a lightweight hash reference instead of re-transmitting the payload over the WebSocket.
+- **Interrupted stale runs (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) immediately cancels an in-flight script run when a new interaction arrives instead of queuing old runs behind each other.
+- **Client-side interactions with zero Python reruns:** Many everyday interactions happen entirely in the browser without calling Python at all:
+  - **Tables (`st.dataframe`):** scrolling (including server-side lazy viewport fetching), sorting, column resizing, hiding, pinning, reordering, searching, copying cells, and CSV download.
+  - **Charts:** tooltips, legend toggles, ECharts `dataZoom` sliders and `visualMap` filters, and Altair/Vega-Lite linked brushing.
+  - **Containers:** switching `st.tabs`, toggling `st.expander`, and opening `st.popover` (all default to `on_change="ignore"`).
+  - **Input validation:** `required`, `min_value`, `max_value`, `max_chars`, `validate`, and `type="email"`/`"url"` reject invalid values in the browser before triggering a rerun.
+
+### What actually happens on an interaction
+
+1. **Callback (optional):** If the widget has an `on_change` or `on_click` callback, it runs first.
+2. **Scoped Python execution:** Only the target scope runs—a single `@st.fragment`, one or more keyed fragments (`st.rerun("key")`), or the script with `@st.cache_data` / `@st.cache_resource` skipping cached work.
+3. **Deduplicated WebSocket deltas:** Streamlit hashes large unchanged messages against the frontend message cache and transmits only changed deltas or hash references.
+4. **Incremental DOM patch:** The frontend updates only changed elements in place without reloading the page.
+
+## Choose the right tool to avoid unnecessary work
+
+As an app grows, combine these built-in mechanisms to skip expensive computation, isolate interactive sections, or defer reruns completely:
+
+| Goal | Tool | What runs on interaction |
+| --- | --- | --- |
+| Skip expensive queries, transforms, or model loads | [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data), [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource) | Fast cache hit (and optional `refresh_mode="background"` avoids waiting on TTL expiry) |
+| Let users edit sliders or text inputs with **zero** reruns until they click a button | `on_change="ignore"` | Nothing until the next rerun (for example, an **Apply** button) |
+| Batch a group of inputs into one submission | [`st.form`](/develop/api-reference/execution-flow/st.form) | Nothing until `st.form_submit_button` is clicked |
+| Keep an interactive chart, table, or control panel self-contained | [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) | Only the fragment function |
+| Update one or more specific sections from an **outside** widget or button | `@st.fragment(key="...")` + `on_change=lambda: st.rerun("...")` | Only the callback and the named fragment(s) |
+| Skip work inside hidden tabs, expanders, or popovers | `on_change="rerun"` + `.open` | Only the code inside open containers |
+| Overlap multiple slow, independent sections on full reruns | `@st.fragment(parallel=True)` | Independent fragments run concurrently in threads |
+
+## Common patterns
+
+### 1. Cache expensive queries, computations, and models
+
+Wrap slow data loads and expensive computations in `@st.cache_data`, and shared objects like database clients or ML models in `@st.cache_resource`, so reruns hit the cache in milliseconds instead of recomputing. Apply fast interactive filters outside the cached function, and add `refresh_mode="background"` so users immediately receive cached data while expired entries refresh asynchronously:
+
+```python
+import streamlit as st
+
+
+@st.cache_data(ttl="15m", refresh_mode="background")
+def load_orders():
+    return fetch_orders_from_warehouse()
+
+
+region = st.selectbox("Region", ["All", "Americas", "EMEA", "APAC"])
+orders = load_orders()
+filtered = orders if region == "All" else orders[orders["region"] == region]
+st.dataframe(filtered)
+```
+
+For cache sizing and invalidation strategies, see [Caching overview](/develop/concepts/architecture/caching).
+
+### 2. Buffer inputs in the browser (`on_change="ignore"` and `st.form`)
+
+When users adjust multiple controls before running an expensive calculation, prevent intermediate reruns:
+
+- Use **`st.form`** when every input in the group is submitted together and no input needs to dynamically update another input's options.
+- Use **`on_change="ignore"`** when you want zero reruns on specific widgets while other widgets on the same page remain immediately reactive:
+
+```python
+import streamlit as st
+
+st.slider("Budget ($)", 10_000, 100_000, 50_000, step=5_000, key="budget", on_change="ignore")
+st.slider("Target ROAS", 1.0, 5.0, 2.5, step=0.1, key="roas", on_change="ignore")
+
+if st.button("Run forecast", type="primary"):
+    result = run_forecast(st.session_state.budget, st.session_state.roas)
+    st.metric("Projected revenue", f"${result:,.0f}")
+```
+
+### 3. Scope reruns to a section with `@st.fragment`
+
+Wrap an independent section—such as a chart with its own controls, a live search box, or a live-polling KPI card (`run_every="30s"`)—in `@st.fragment`. Interactions with widgets inside the fragment rerun only that function:
+
+```python
+import streamlit as st
+
+
+@st.fragment
+def search_panel():
+    query = st.text_input("Search accounts", type="search", live=True)
+    st.dataframe(search_accounts(query), hide_index=True)
+
+
+search_panel()
+```
+
+### 4. Trigger targeted updates from outside controls with keyed fragments
+
+When a control *outside* a section (such as a top filter bar or sidebar button) should update only one or two panels instead of the entire page, name each fragment with `key=` and call [`st.rerun`](/develop/api-reference/execution-flow/st.rerun) from the widget's `on_change` or `on_click` callback:
+
+```python
+import streamlit as st
+
+
+@st.fragment(key="summary_kpis")
+def summary_kpis():
+    region = st.session_state.get("region", "Americas")
+    st.metric(f"{region} revenue", format_revenue(region), border=True)
+
+
+@st.fragment(key="regional_chart")
+def regional_chart():
+    region = st.session_state.get("region", "Americas")
+    st.bar_chart(load_regional_series(region))
+
+
+st.selectbox(
+    "Region",
+    ["Americas", "EMEA", "APAC"],
+    key="region",
+    on_change=lambda: st.rerun(["summary_kpis", "regional_chart"]),
+)
+
+summary_kpis()
+regional_chart()
+```
+
+Only the callback and the two targeted fragments execute. Every other element on the page stays untouched—giving you targeted updates without building or maintaining a separate callback graph. Note that keyed `st.rerun("<key>")` is only valid inside a widget callback (`on_change` or `on_click`); calling it directly in the main script or a fragment body raises an error.
+
+### 5. Skip hidden content and run independent sections in parallel
+
+By default, Streamlit executes code inside every tab, expander, and popover on full reruns even when collapsed. Set `on_change="rerun"` on the container and guard expensive code with `.open`:
+
+```python
+overview, diagnostics = st.tabs(["Overview", "Diagnostics"], on_change="rerun")
+
+if overview.open:
+    with overview:
+        render_overview()
+
+if diagnostics.open:
+    with diagnostics:
+        render_expensive_diagnostics()  # Only runs when this tab is active
+```
+
+When a full rerun *does* need to load several slow, independent panels (such as separate database queries), decorate each with `@st.fragment(parallel=True)` and wrap the call in `st.skeleton` so they run concurrently instead of sequentially.
+
+## Putting it together
+
+Most production Streamlit apps combine these layers naturally:
+
+1. **Cache** shared data loads with `@st.cache_data(ttl=..., refresh_mode="background")`.
+2. **Isolate** interactive sections with `@st.fragment` (and `@st.fragment(parallel=True)` for concurrent initial loads).
+3. **Target** updates from global controls with `on_change="ignore"` or keyed `st.rerun("...")` callbacks.
+4. **Rely** on Streamlit's automatic delta diffing and frontend message cache for everything else.
+
+For an end-to-end walkthrough combining buffered sliders, scenario fragments, targeted `st.rerun("key")`, `st.skeleton`, and `async`/`await`, see [Handle slow calculations in interactive apps](/develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs) and [Optimizing app performance](/develop/concepts/design/performance).

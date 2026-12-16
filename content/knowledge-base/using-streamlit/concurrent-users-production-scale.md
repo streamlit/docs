@@ -45,4 +45,4 @@ with st.skeleton(height=110):
     kpi_section(region)
 ```
 
-For more optimization patterns, see [Optimizing app performance](/develop/concepts/design/performance) and [Deploy Streamlit using Kubernetes](/deploy/tutorials/kubernetes).
+For sizing guidance, memory budgets, sticky-session configurations for Nginx, Kubernetes Ingress, and AWS ALB, and operational checklists, see [Scaling and production deployment](/deploy/concepts/production-scaling), [Optimizing app performance](/develop/concepts/design/performance), and [Deploy Streamlit using Kubernetes](/deploy/tutorials/kubernetes).

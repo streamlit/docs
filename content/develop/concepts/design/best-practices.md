@@ -177,13 +177,14 @@ For more information, see [Session State](/develop/concepts/architecture/session
 
 ## Keep your app fast
 
-- Cache data loading and expensive computation with `st.cache_data`, and shared resources like clients and models with `st.cache_resource`.
+- Cache data loading and expensive computation with `st.cache_data` (pair `ttl` with `refresh_mode="background"` to avoid stalling users on expiry), and shared resources like clients and models with `st.cache_resource`.
+- Scope reruns to independent sections with [`@st.fragment`](/develop/concepts/architecture/fragments) (or trigger named fragments from outside widgets with `st.rerun("key")` in callbacks), and use `@st.fragment(parallel=True)` to overlap slow independent queries.
 - Render titles, filters, and other fast UI before slow work, and use `st.skeleton` to reserve space for slow elements.
 - Use `@st.fragment(run_every=...)` for live updates instead of `while True` loops or `time.sleep()` with `st.rerun()`.
-- Use forms to batch inputs that feed expensive work.
+- Use `st.form` or `on_change="ignore"` to batch inputs that feed expensive work without intermediate reruns.
 - Don't run expensive code inside hidden tabs or collapsed expanders.
 
-For explanations and examples, see [Optimizing app performance](/develop/concepts/design/performance). For guidance on charts, see [Choosing and using charts](/develop/concepts/design/charts).
+For explanations and examples, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns) and [Optimizing app performance](/develop/concepts/design/performance). For guidance on charts, see [Choosing and using charts](/develop/concepts/design/charts).
 
 ## Keep your app secure
 

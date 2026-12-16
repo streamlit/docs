@@ -25,7 +25,7 @@ Here are some frequently asked questions about using Streamlit. If you feel some
 - [Why does Streamlit restrict nested `st.columns`?](/knowledge-base/using-streamlit/why-streamlit-restrict-nested-columns)
 - [What is serializable session state?](/knowledge-base/using-streamlit/serializable-session-state)
 - [How many concurrent users can a Streamlit app handle in production?](/knowledge-base/using-streamlit/concurrent-users-production-scale)
-- [Does Streamlit rerun the whole script on every slider or filter change?](/knowledge-base/using-streamlit/avoid-full-script-reruns)
+- [Does Streamlit always rerun the entire script from top to bottom?](/knowledge-base/using-streamlit/avoid-full-script-reruns)
 - [How do I display millions of rows in `st.dataframe` without freezing the browser?](/knowledge-base/using-streamlit/large-dataframes-without-freezing)
 - [How do I build cross-filtering dashboards in Streamlit?](/knowledge-base/using-streamlit/cross-filtering-dashboards)
 - [Is Streamlit WCAG 2.2 AA accessible?](/knowledge-base/using-streamlit/accessibility-wcag-compliance)

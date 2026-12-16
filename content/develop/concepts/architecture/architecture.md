@@ -43,6 +43,12 @@ In general, you can do one of the following to resolve or reduce this limitation
 - Convert media to a Base64 encoded data URI before passing it to a Streamlit command. This passes the media data through the WebSocket instead of using Streamlit's media storage which is accessed through HTTP requests.
 - Save dynamically generated files to a stable location outside of your server replicas (e.g. S3 storage), and pass the external URLs to Streamlit commands. This avoids Streamlit's media storage.
 
-Enabling session affinity is a general solution which resolves the limitation for both media files and uploaded files. For configuration details, consult your deployment platform’s documentation.
+Enabling session affinity is a general solution which resolves the limitation for both media files and uploaded files. When running multiple replicas, also keep these settings in mind:
+
+- Set the same [`server.cookieSecret`](/develop/api-reference/configuration/config.toml#server) across all replicas so signed cookies (such as [`st.login`](/develop/api-reference/user/st.login) cookies) remain valid across instances.
+- By default, Streamlit keeps a disconnected session alive for `120` seconds ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server)) so users with brief network drops reconnect to their existing session when sticky sessions are enabled.
+- Bound shared cache memory per replica with [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
+
+For concrete sticky-session configurations (Nginx, Kubernetes Ingress, AWS ALB), performance extras (`streamlit[performance]`), and horizontal scaling guidance, see [Scaling and production deployment](/deploy/concepts/production-scaling).
 
 Using Base64 encoded data URIs or external file storage can straightforwardly resolve the limitation for media files, but are not complete solutions to resolve the limitation for file uploads. For more information, see GitHub issue [#4173](https://github.com/streamlit/streamlit/issues/4173).

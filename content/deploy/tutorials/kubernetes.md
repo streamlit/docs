@@ -1,8 +1,8 @@
 ---
 title: Deploy Streamlit using Kubernetes
 slug: /deploy/tutorials/kubernetes
-description: Learn how to deploy your Streamlit app using Kubernetes with Google Container Registry, OAuth authentication, and TLS support.
-keywords: kubernetes, k8s, deployment, gcr, google container registry, OAuth, authentication, tls, load balancer, orchestration
+description: Learn how to deploy and scale your Streamlit app using Kubernetes with Google Artifact Registry, OAuth authentication, sticky-session Ingress, and TLS support.
+keywords: kubernetes, k8s, deployment, artifact registry, OAuth, authentication, tls, load balancer, orchestration, sticky sessions, session affinity, scaling
 ---
 
 # Deploy Streamlit using Kubernetes
@@ -42,7 +42,7 @@ Follow Docker's official [post-installation steps for Linux](https://docs.docker
 
 ### Install the gcloud CLI
 
-In this guide, we will orchestrate Docker containers with Kubernetes and host docker images on the Google Container Registry (GCR). As GCR is a Google-supported Docker registry, we need to register [`gcloud`](https://cloud.google.com/sdk/gcloud/reference) as the Docker credential helper.
+In this guide, we will orchestrate Docker containers with Kubernetes and host Docker images in [Google Artifact Registry](https://cloud.google.com/artifact-registry/docs). To push images from Docker to Artifact Registry, configure [`gcloud`](https://cloud.google.com/sdk/gcloud/reference) as the Docker credential helper.
 
 Follow the official documentation to [Install the gcloud CLI](https://cloud.google.com/sdk/docs/install) and initialize it.
 
@@ -111,7 +111,7 @@ RUN git clone https://github.com/streamlit/streamlit-example.git app
 
 ENV VIRTUAL_ENV=/home/appuser/venv
 RUN virtualenv ${VIRTUAL_ENV}
-RUN . ${VIRTUAL_ENV}/bin/activate && pip install -r app/requirements.txt
+RUN . ${VIRTUAL_ENV}/bin/activate && pip install --no-cache-dir "streamlit[performance]" -r app/requirements.txt
 
 EXPOSE 8501
 
@@ -128,27 +128,25 @@ If you are using Streamlit version 1.10.0 or higher, you must set the `WORKDIR` 
 
 ### Build a Docker image
 
-Put the above files (`run.sh` and `Dockerfile`) in the same folder and build the docker image:
+Put the above files (`run.sh` and `Dockerfile`) in the same folder and build the Docker image:
 
-```docker
-docker build --platform linux/amd64 -t gcr.io/<GCP_PROJECT_ID>/k8s-streamlit:test .
+```bash
+docker build --platform linux/amd64 -t <REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<REPO_NAME>/k8s-streamlit:test .
 ```
 
 <Important>
 
-Replace `<GCP_PROJECT_ID>` in the above command with the name of your Google Cloud project.
+Replace `<REGION>` (for example, `us-central1`), `<GCP_PROJECT_ID>`, and `<REPO_NAME>` with your Artifact Registry location, Google Cloud project ID, and Docker repository name.
 
 </Important>
 
 ### Upload the Docker image to a container registry
 
-The next step is to upload the Docker image to a container registry. In this example, we will use the [Google Container Registry (GCR)](https://cloud.google.com/container-registry). Start by enabling the Container Registry API. Sign in to Google Cloud and navigate to your project’s **Container Registry** and click **Enable**.
-
-We can now build the Docker image from the previous step and push it to our project’s GCR. Be sure to replace `<GCP_PROJECT_ID>` in the docker push command with the name of your project:
+The next step is to upload the Docker image to [Google Artifact Registry](https://cloud.google.com/artifact-registry/docs). Enable the Artifact Registry API in Google Cloud, create a Docker repository named `<REPO_NAME>` in `<REGION>`, configure Docker authentication, and push the image:
 
 ```bash
-gcloud auth configure-docker
-docker push gcr.io/<GCP_PROJECT_ID>/k8s-streamlit:test
+gcloud auth configure-docker <REGION>-docker.pkg.dev
+docker push <REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<REPO_NAME>/k8s-streamlit:test
 ```
 
 ## Create a Kubernetes deployment
@@ -165,7 +163,13 @@ As the image was uploaded to the container registry in the previous step, we can
 
 Make sure your [Kubernetes client](https://kubernetes.io/docs/tasks/tools/#kubectl), `kubectl`, is installed and running on your machine.
 
-### Configure a Google OAuth Client and OAuth2-Proxy
+### Configure authentication (OAuth2-Proxy or built-in `st.login`)
+
+<Tip>
+
+If you only need OpenID Connect sign-in (such as Google, Microsoft Entra, or Okta) inside your app, Streamlit supports OIDC natively via [`st.login`](/develop/concepts/connections/authentication) without running an `oauth2-proxy` sidecar. Use `oauth2-proxy` when you want authentication enforced at the network perimeter before traffic reaches Streamlit.
+
+</Tip>
 
 For configuring the Google OAuth Client, please see [Google Auth Provider](https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/google). Configure OAuth2-Proxy to use the desired [OAuth Provider Configuration](https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/) and update the OAuth2-Proxy config in the config map.
 
@@ -227,7 +231,7 @@ spec:
             - mountPath: "/etc/oauth2-proxy"
               name: oauth2-config
         - name: streamlit
-          image: gcr.io/<GCP_PROJECT_ID>/k8s-streamlit:test
+          image: <REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<REPO_NAME>/k8s-streamlit:test
           imagePullPolicy: Always
           ports:
             - containerPort: 8501
@@ -273,7 +277,7 @@ spec:
 
 <Important>
 
-While the above configurations can be copied verbatim, you will have to update the following placeholders: `<GOOGLE_CLIENT_ID>`, `<GOOGLE_CLIENT_SECRET>`, `<REDIRECT_URL>`, and `<GCP_PROJECT_ID>`.
+While the above configurations can be copied verbatim, you will have to update the following placeholders: `<GOOGLE_CLIENT_ID>`, `<GOOGLE_CLIENT_SECRET>`, `<REDIRECT_URL>`, `<REGION>`, `<GCP_PROJECT_ID>`, and `<REPO_NAME>`.
 
 </Important>
 
@@ -296,3 +300,40 @@ kubectl get service streamlit-service -o jsonpath='{.status.loadBalancer.ingress
 ```
 
 After the public IP is assigned, you will need to configure in your DNS service an `A record` pointing to the above IP address.
+
+## Scale to multiple replicas with sticky sessions
+
+The manifest above runs `replicas: 1`. To scale horizontally to multiple pods, configure three things:
+
+1. **Share `STREAMLIT_SERVER_COOKIE_SECRET` across every pod** (from a Kubernetes `Secret`) so signed cookies remain valid across replicas.
+2. **Increase `replicas` in your `Deployment`** (keeping one Streamlit process per pod), and change `streamlit-service` from `type: LoadBalancer` to `type: ClusterIP` when exposing the app through an `Ingress`.
+3. **Route traffic through an Ingress with cookie-based session affinity** so each browser session's WebSocket, file uploads, and media requests stay pinned to the same pod:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streamlit-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "streamlit-affinity"
+    nginx.ingress.kubernetes.io/session-cookie-hash: "sha1"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: analytics.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: streamlit-service
+                port:
+                  number: 80
+```
+
+For cache memory budgets (`server.maxCacheDataSize`), `server.disconnectedSessionTTL`, and Nginx / AWS ALB examples, see [Scaling and production deployment](/deploy/concepts/production-scaling).

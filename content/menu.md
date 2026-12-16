@@ -61,8 +61,12 @@ site_menu:
     url: /develop/concepts/architecture/forms
   - category: Develop / Concepts / Architecture and execution / Fragments
     url: /develop/concepts/architecture/fragments
+  - category: Develop / Concepts / Architecture and execution / Controlling reruns
+    url: /develop/concepts/architecture/controlling-reruns
   - category: Develop / Concepts / Architecture and execution/ Widget behavior
     url: /develop/concepts/architecture/widget-behavior
+  - category: Develop / Concepts / Architecture and execution / ASGI and FastAPI integration
+    url: /develop/concepts/architecture/asgi-and-fastapi
   - category: Develop / Concepts / Build with AI agents
     url: /develop/concepts/ai-agents
   - category: Develop / Concepts / Build with AI agents / Build with coding agents
@@ -791,6 +795,8 @@ site_menu:
     url: /deploy/concepts/dependencies
   - category: Deploy / Concepts / Secrets
     url: /deploy/concepts/secrets
+  - category: Deploy / Concepts / Scaling and production deployment
+    url: /deploy/concepts/production-scaling
   - category: Deploy / Streamlit Community Cloud
     url: /deploy/streamlit-community-cloud
   - category: Deploy / Streamlit Community Cloud / Get started
@@ -927,7 +933,7 @@ site_menu:
   - category: Knowledge base / FAQ / How many concurrent users can a Streamlit app handle in production?
     url: /knowledge-base/using-streamlit/concurrent-users-production-scale
     visible: false
-  - category: Knowledge base / FAQ / Does Streamlit rerun the whole script on every slider or filter change?
+  - category: Knowledge base / FAQ / Does Streamlit always rerun the entire script from top to bottom?
     url: /knowledge-base/using-streamlit/avoid-full-script-reruns
     visible: false
   - category: Knowledge base / FAQ / How do I display millions of rows in st.dataframe without freezing the browser?

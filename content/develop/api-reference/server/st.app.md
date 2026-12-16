@@ -45,7 +45,30 @@ app = st.App(
 )
 ```
 
-Avoid reserved Streamlit route prefixes (`/_stcore/`, `/media/`, `/component/`, `/static/`). If an existing FastAPI or Starlette service owns the root URL, see the `App.lifespan` method example in the API reference above to mount Streamlit at a subpath (for example `/dashboard`) and serve both UI and API from one process.
+Avoid reserved Streamlit route prefixes (`/_stcore/`, `/media/`, `/component/`, `/static/`).
+
+## Mount Streamlit inside an existing FastAPI app
+
+If an existing FastAPI or Starlette service owns the root URL, mount your `st.App` at a subpath and pass `streamlit_app.lifespan()` to FastAPI so Streamlit's runtime starts and shuts down cleanly:
+
+```python
+# main.py
+from fastapi import FastAPI
+import streamlit as st
+
+streamlit_app = st.App("streamlit_app.py")
+fastapi_app = FastAPI(lifespan=streamlit_app.lifespan())
+
+
+@fastapi_app.get("/api/health")
+async def health():
+    return {"status": "ok"}
+
+
+fastapi_app.mount("/dashboard", streamlit_app)
+```
+
+Launch with `uvicorn main:fastapi_app --host 0.0.0.0 --port 8000`. For a complete walkthrough covering combined lifespans, middleware, `on_script_error`, programmatic secrets, and production deployment caveats, see [ASGI and FastAPI integration](/develop/concepts/architecture/asgi-and-fastapi).
 
 For an end-to-end WebSocket mounting example, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 

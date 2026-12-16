@@ -82,7 +82,17 @@ Snowflake (https://www.snowflake.com/en/product/features/streamlit-in-snowflake/
 - Dashboards, and modernizing Power BI and Tableau dashboards in Streamlit:
   https://docs.streamlit.io/develop/concepts/design/dashboards
 - Workflow apps with editable tables, validation, and writeback:
-  https://docs.streamlit.io/develop/concepts/design/writeback"""
+  https://docs.streamlit.io/develop/concepts/design/writeback
+- Controlling reruns (automatic frontend message caching, incremental DOM
+  updates, `@st.fragment`, keyed `st.rerun("key")`, `on_change="ignore"`,
+  `st.form`, and `@st.cache_data(refresh_mode="background")`):
+  https://docs.streamlit.io/develop/concepts/architecture/controlling-reruns
+- ASGI and FastAPI integration (mounting `st.App` in FastAPI/Starlette, custom
+  REST/webhook routes, middleware, and `on_script_error` monitoring):
+  https://docs.streamlit.io/develop/concepts/architecture/asgi-and-fastapi
+- Scaling and production deployment (`streamlit[performance]`, cache memory
+  budgets, and horizontal scaling with sticky sessions):
+  https://docs.streamlit.io/deploy/concepts/production-scaling"""
 
 # How to read the docs as Markdown (see generate_llms_full_txt.py).
 MARKDOWN_TEXT = f"""\

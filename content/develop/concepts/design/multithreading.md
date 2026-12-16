@@ -23,7 +23,71 @@ Multithreading is just one type of concurrency. Multiprocessing and coroutines a
 
 Because multithreading and coroutines share a single process, they are not inherently parallel for CPU-bound Python code and instead allow resource switching. This makes them good choices when your code is stuck _waiting_ for something, like an IO operation. AsyncIO uses coroutines and may be preferable with many or very slow IO operations. Threading may be preferable with faster or synchronous IO operations.
 
-Don't forget that Streamlit has [fragments](/develop/concepts/architecture/fragments) and [caching](/develop/concepts/architecture/caching), too! Use caching (including [caching async functions](/develop/concepts/architecture/caching#caching-async-functions)) to avoid unnecessarily repeating computations or IO operations. Use fragments to isolate a bit of code you want to update separately from the rest of the app, set `run_every` to stream periodic updates, or set `parallel=True` to [run independent fragments concurrently](/develop/concepts/architecture/fragments#run-fragments-in-parallel) during full-app reruns.
+Don't forget that Streamlit has [fragments](/develop/concepts/architecture/fragments) and [caching](/develop/concepts/architecture/caching), too! Use caching (including [caching async functions](/develop/concepts/architecture/caching#caching-async-functions) and `refresh_mode="background"`) to avoid unnecessarily repeating computations or IO operations. Use fragments to isolate a bit of code you want to update separately from the rest of the app, set `run_every` to stream periodic updates, or set `parallel=True` to [run independent fragments concurrently](/develop/concepts/architecture/fragments#run-fragments-in-parallel) during full-app reruns.
+
+## Long-running and background tasks
+
+Avoid running multi-minute blocking loops directly inside a script run—a blocking script keeps the user's session busy and, for CPU-heavy work, can slow down other users on the same server. Instead, offload the job and let a fragment poll its state so the UI stays interactive and the job survives reruns:
+
+1. **For I/O-bound concurrent calls** (such as calling several APIs at once), prefer `async def` with `asyncio.gather` inside a cached function, or [`@st.fragment(parallel=True)`](/develop/concepts/architecture/fragments#run-fragments-in-parallel).
+2. **For jobs that must survive reruns** (such as report exports, batch pipelines, or model runs), submit the work to a process-wide `ThreadPoolExecutor` cached with `@st.cache_resource`—or to an external worker queue such as Celery, RQ, Dramatiq, or an asynchronous warehouse query—store the job handle or ID in `st.session_state`, and poll progress inside [`@st.fragment(run_every="1s")`](/develop/api-reference/execution-flow/st.fragment):
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+import threading
+import time
+import streamlit as st
+
+
+@st.cache_resource
+def get_executor() -> ThreadPoolExecutor:
+    return ThreadPoolExecutor(max_workers=4)
+
+
+def run_long_job(steps: int, progress: dict[str, int], lock: threading.Lock) -> str:
+    for i in range(steps):
+        time.sleep(0.5)
+        with lock:
+            progress["done"] = i + 1
+    return f"Completed {steps} steps"
+
+
+if st.button("Start background job", type="primary"):
+    lock = threading.Lock()
+    progress = {"done": 0, "total": 10}
+    st.session_state.job_lock = lock
+    st.session_state.job_progress = progress
+    st.session_state.job_result = None
+    st.session_state.job_future = get_executor().submit(
+        run_long_job, 10, progress, lock
+    )
+
+future = st.session_state.get("job_future")
+is_running = future is not None and not future.done()
+
+
+@st.fragment(run_every="1s" if is_running else None)
+def job_status() -> None:
+    current_future = st.session_state.get("job_future")
+    if current_future is None:
+        return
+    if current_future.done():
+        st.session_state.job_result = current_future.result()
+        st.session_state.job_future = None
+        st.rerun()  # Stop polling and display the final result
+    with st.session_state.job_lock:
+        done = st.session_state.job_progress["done"]
+        total = st.session_state.job_progress["total"]
+    st.progress(done / total, text=f"Running step {done}/{total}...")
+
+
+job_status()
+
+if result := st.session_state.get("job_result"):
+    st.success(result)
+```
+
+For multi-replica deployments or jobs that must survive container restarts, submit work to an external worker queue (such as Celery, RQ, Dramatiq, or an asynchronous warehouse query) and store the job ID in `st.session_state` instead of using an in-process `ThreadPoolExecutor`. For real-time event streaming from external workers without polling, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 
 ## Threads created by Streamlit
 
