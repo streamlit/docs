@@ -2305,6 +2305,7 @@
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/start-and-stop-fragment-auto-reruns</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/trigger-a-full-script-rerun-from-a-fragment</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/slow-calculations-and-buffered-inputs</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/develop/tutorials/execution-flow/stream-logs-with-socketio</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/ai-analyst-dashboard-panel</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/chat-response-feedback</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
