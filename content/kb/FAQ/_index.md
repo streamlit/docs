@@ -6,7 +6,7 @@ description: Explore answers to frequently asked questions about developing a St
 
 # FAQ
 
-Here are some frequently asked questions about using Streamlit. If you feel something important is missing that everyone needs to know, please [open an issue](https://github.com/streamlit/streamlit/issues/new?template=docs_improvement.yml) or [submit a pull request](https://github.com/streamlit/docs/pulls) and we'll be happy to review it!
+Here are some frequently asked questions about using Streamlit. If you feel something important is missing that everyone needs to know, please [open an issue](https://github.com/streamlit/streamlit/issues/new?template=docs_improvement.yml) and we'll be happy to review it!
 
 - [Sanity checks](/knowledge-base/using-streamlit/sanity-checks)
 - [How can I make Streamlit watch for changes in other modules I'm importing in my app?](/knowledge-base/using-streamlit/streamlit-watch-changes-other-modules-importing-app)

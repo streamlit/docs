@@ -14,7 +14,7 @@ All documentation issues and improvement requests are tracked in [`streamlit/str
 
 ## Contributing
 
-Pull requests are welcome directly in this repository. New contributors can help improve Streamlit documentation by fixing typos, improving clarity, and adding helpful examples. Documentation contributions are a great way to get started with open source.
+The best way to help improve Streamlit documentation—whether reporting typos, clarifying explanations, or suggesting helpful examples—is by opening a well-written [documentation issue in `streamlit/streamlit`](https://github.com/streamlit/streamlit/issues/new?template=docs_improvement.yml).
 
 To contribute to the Streamlit library itself, see the [Streamlit library contributing guide](https://github.com/streamlit/streamlit/blob/develop/CONTRIBUTING.md).
 
