@@ -316,7 +316,7 @@ A fragment's own rerun (triggered by a button inside the fragment) only runs the
 
 1. Save your `app.py` file, and view your running app.
 
-   On initial load, all three cards paint their borders, titles, and labeled skeletons immediately, then fill in as their parallel fragments complete. Click any card's **Refresh** button to rerun just that fragment: its inner skeleton covers the card while it reloads in place without affecting the other two cards.
+   On initial load, all three cards paint their borders, titles, and skeletons immediately (with each spinner label appearing shortly afterward), then fill in as their parallel fragments complete. Click any card's **Refresh** button to rerun just that fragment: its inner skeleton covers the card while it reloads in place without affecting the other two cards.
 
 ## Next steps
 

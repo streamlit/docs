@@ -212,7 +212,7 @@ Let’s walk through each line of the Dockerfile :
    ENTRYPOINT ["streamlit", "run", "streamlit_app.py", "--server.port=8501"]
    ```
 
-   Leaving `--server.address` unset lets Streamlit bind to the dual-stack wildcard address (`::`, falling back to `0.0.0.0` on IPv4-only systems), so the container works in both IPv4 and single-stack IPv6 environments.
+   Leaving `--server.address` unset lets Streamlit (1.59.0 and later) bind to the dual-stack wildcard address (`::`, falling back to `0.0.0.0` on IPv4-only systems), so the container works in both IPv4 and single-stack IPv6 environments.
 
 ## Build a Docker image
 

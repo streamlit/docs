@@ -322,7 +322,7 @@ You can also set `ttl` values using `timedelta`, e.g., `ttl=datetime.timedelta(h
 
 <Note>
 
-Expired entries are evicted lazily rather than by a background thread. After `ttl` elapses, an expired entry is treated as missing on read, and the cached object is removed from the cache on a subsequent write or cache cleanup check. In addition, Python's memory allocator may retain freed memory in the process heap rather than returning it to the OS immediately. To keep memory usage bounded for large cached results, pair `ttl` with `max_entries`, `max_size` (for `st.cache_data`), or [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
+Expired entries are evicted lazily rather than by a background thread. After `ttl` elapses, an expired entry is treated as missing on read, and the cached object is removed from the cache on a subsequent write or cache cleanup check. In addition, Python's memory allocator may retain freed memory in the process heap rather than returning it to the OS immediately. To keep memory usage bounded for large cached results, pair `ttl` with `max_entries`, or (for `st.cache_data`) `max_size` or [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
 
 </Note>
 

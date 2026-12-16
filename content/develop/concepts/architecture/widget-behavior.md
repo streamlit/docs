@@ -266,7 +266,7 @@ When rerunning a script without changing a widget's identity:
 
 1. Streamlit connects to the existing frontend and backend parts of the widget.
 2. If the widget's key was deleted from `st.session_state` on a previous run (after the widget command executed), Streamlit recreates the key using the current frontend value.
-3. However, if you delete a widget's key from `st.session_state` _before_ calling the widget command in the same script run, deleting the key removes the widget's stored backend value for that run. The widget command recreates the key with the widget's default value and returns that default value, while the existing frontend widget keeps displaying its previous value until the next interaction or rerun.
+3. However, if you delete a widget's key from `st.session_state` _before_ calling the widget command in the same script run (or inside a callback), deleting the key removes the widget's stored backend value for that run. The widget command recreates the key with the widget's default value and returns that default value, while the existing frontend widget keeps displaying its previous value until the next interaction or rerun.
 4. Otherwise, the widget command returns the current value of the widget.
 
 <Note>
