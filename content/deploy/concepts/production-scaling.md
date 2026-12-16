@@ -1,7 +1,7 @@
 ---
 title: Scaling and production deployment
 slug: /deploy/concepts/production-scaling
-description: Size, tune, and horizontally scale Streamlit apps in production with streamlit[performance], background cache refresh, memory budgets, sticky-session load balancing (Nginx, Kubernetes Ingress, AWS ALB), observability, and governance.
+description: Size, tune, and horizontally scale Streamlit apps in production with streamlit[performance], background cache refresh, cache budgets, sticky-session load balancing (Kubernetes, Nginx, AWS ALB), observability, and governance.
 keywords: production deployment, scaling streamlit, horizontal scaling, sticky sessions, session affinity, concurrent users, memory budget, maxCacheDataSize, disconnectedSessionTTL, cookieSecret, streamlit performance, uvloop, httptools, nginx, kubernetes ingress, aws alb, observability
 ---
 

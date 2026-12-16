@@ -1,7 +1,7 @@
 ---
 title: Controlling reruns
 slug: /develop/concepts/architecture/controlling-reruns
-description: Learn how Streamlit optimizes reruns automatically (incremental DOM updates, frontend message caching, client-side interactions) and how to scope, batch, or skip reruns with caching, fragments, callbacks, on_change="ignore", and forms.
+description: Learn why Streamlit's top-to-bottom execution keeps simple apps simple, what Streamlit optimizes automatically (in-place UI updates, frontend message caching, client-side interactions), and how to scale advanced apps with caching, fragments, callbacks, on_change="ignore", and forms.
 keywords: controlling reruns, avoid full script reruns, rerun model, top to bottom, frontend message cache, forward message cache, incremental updates, st.fragment, keyed fragment, st.rerun, on_change ignore, st.form, st.cache_data, partial reruns, targeted reruns
 ---
 

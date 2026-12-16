@@ -33,5 +33,5 @@ If you're using Streamlit Community Cloud, we'll do most of the work for you!
         icon="speed"
         bold="Scaling and production deployment."
         href="/deploy/concepts/production-scaling"
-    >Size, tune, and horizontally scale Streamlit apps with sticky sessions, memory budgets, and observability.</InlineCallout>
+    >Size, tune, and horizontally scale Streamlit apps with sticky sessions, cache budgets, and observability.</InlineCallout>
 </InlineCalloutContainer>

@@ -83,9 +83,9 @@ Snowflake (https://www.snowflake.com/en/product/features/streamlit-in-snowflake/
   https://docs.streamlit.io/develop/concepts/design/dashboards
 - Workflow apps with editable tables, validation, and writeback:
   https://docs.streamlit.io/develop/concepts/design/writeback
-- Controlling reruns (automatic frontend message caching, incremental DOM
-  updates, `@st.fragment`, keyed `st.rerun("key")`, `on_change="ignore"`,
-  `st.form`, and `@st.cache_data(refresh_mode="background")`):
+- Controlling reruns (simple by default, automatic in-place UI updates and
+  frontend message caching, plus `@st.cache_data(refresh_mode="background")`,
+  `@st.fragment`, keyed `st.rerun("key")`, `on_change="ignore"`, and `st.form`):
   https://docs.streamlit.io/develop/concepts/architecture/controlling-reruns
 - ASGI and FastAPI integration (mounting `st.App` in FastAPI/Starlette, custom
   REST/webhook routes, middleware, and `on_script_error` monitoring):
