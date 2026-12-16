@@ -33,9 +33,9 @@ Before adding replicas, make sure each process uses CPU, memory, and I/O efficie
    pip install "streamlit[performance]"
    ```
 
-2. **Avoid cache stampedes with background refresh:** Pair `ttl` with `refresh_mode="background"` on [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) so an expired cache entry immediately returns the last cached value while one background thread refreshes it—preventing dozens of concurrent users from stalling behind the same slow query.
+2. **Avoid cache stampedes with background refresh:** Pair `ttl` with `refresh_mode="background"` on [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) so an expired cache entry immediately returns the last cached value while one background thread refreshes it — preventing dozens of concurrent users from stalling behind the same slow query.
 
-3. **Set explicit cache budgets:** Caches are unbounded by default. Bound `@st.cache_data` growth using `max_entries`, per-function `max_size` (for example, `max_size="250MB"`), and the process-wide [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server) setting in `.streamlit/config.toml` (which limits total serialized bytes across in-memory `@st.cache_data` entries—not total Python process RAM or `@st.cache_resource` objects):
+3. **Set explicit cache budgets:** Caches are unbounded by default. Bound `@st.cache_data` growth using `max_entries`, per-function `max_size` (for example, `max_size="250MB"`), and the process-wide [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server) setting in `.streamlit/config.toml` (which limits total serialized bytes across in-memory `@st.cache_data` entries — not total Python process RAM or `@st.cache_resource` objects):
 
    ```toml
    [server]
@@ -54,7 +54,7 @@ Streamlit stores each browser tab's WebSocket session, `st.session_state`, uploa
 
 <Important>
 
-**Run one process per replica—do not use multi-worker Uvicorn or Gunicorn on one port.** Starting `uvicorn --workers 4` distributes HTTP requests (uploads, media, reconnects) across random worker processes that do not share session memory. Instead, run **one Streamlit process per container** and scale replicas behind a load balancer with **cookie-based sticky sessions**.
+**Run one process per replica — do not use multi-worker Uvicorn or Gunicorn on one port.** Starting `uvicorn --workers 4` distributes HTTP requests (uploads, media, reconnects) across random worker processes that do not share session memory. Instead, run **one Streamlit process per container** and scale replicas behind a load balancer with **cookie-based sticky sessions**.
 
 </Important>
 
@@ -105,7 +105,7 @@ The community `ingress-nginx` controller was [retired in March 2026](https://git
 
 #### Nginx (self-managed reverse proxy)
 
-Open-source Nginx's `ip_hash` provides **IP-based** (not cookie-based) stickiness. It works for simple deployments, but can concentrate users behind a shared corporate NAT or VPN onto a single replica—for enterprise traffic, prefer cookie-based affinity (Traefik, Envoy, AWS ALB, or NGINX Plus). Also raise `client_max_body_size` from Nginx's 1 MiB default to match Streamlit's 200 MB upload limit:
+Open-source Nginx's `ip_hash` provides **IP-based** (not cookie-based) stickiness. It works for simple deployments, but can concentrate users behind a shared corporate NAT or VPN onto a single replica — for enterprise traffic, prefer cookie-based affinity (Traefik, Envoy, AWS ALB, or NGINX Plus). Also raise `client_max_body_size` from Nginx's 1 MiB default to match Streamlit's 200 MB upload limit:
 
 ```nginx
 upstream streamlit_replicas {

@@ -7,7 +7,7 @@ keywords: pivot table, streamlit-pivot, st_pivot_table, grouped tables, matrix v
 
 # Build interactive pivot tables with `streamlit-pivot`
 
-When your app needs multi-dimensional pivoting, collapsible row groups, subtotals, drag-and-drop field configuration, or formatted Excel exports—similar to Excel PivotTables or Power BI matrix visuals—use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) package from the Streamlit team.
+When your app needs multi-dimensional pivoting, collapsible row groups, subtotals, drag-and-drop field configuration, or formatted Excel exports — similar to Excel PivotTables or Power BI matrix visuals — use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) package from the Streamlit team.
 
 Built on [Streamlit Components v2](/develop/concepts/custom-components/components-v2), `streamlit-pivot` renders natively inside your page (no iframe), follows your Streamlit theme (including dark mode), and supports server-side pre-aggregation for large datasets.
 
@@ -40,7 +40,7 @@ You'll build a single-file app (`app.py`) where analysts can:
 
 1. Switch between a compact indented tree (`row_layout="hierarchy"`) and classic pivot columns (`row_layout="table"`).
 2. Change how Revenue is displayed (**Raw sum**, **% of grand total**, **Running total**, or **QoQ change**) without recomputing source data.
-3. Drag and drop fields, sort, filter, expand/collapse row groups, click any populated data cell to inspect underlying source records in the inline drill-down panel, or export a formatted `.xlsx` workbook—all scoped inside `@st.fragment` so the rest of the page stays untouched.
+3. Drag and drop fields, sort, filter, expand/collapse row groups, click any populated data cell to inspect underlying source records in the inline drill-down panel, or export a formatted `.xlsx` workbook — all scoped inside `@st.fragment` so the rest of the page stays untouched.
 4. Flip **Viewer mode (locked)** (`locked=True`) to keep sorting, filtering, drill-down, and exports enabled while preventing viewers from altering the pivot structure.
 
 <Collapse title="Complete code" expanded={false}>
@@ -216,7 +216,7 @@ Keep data loading in a cached function (`@st.cache_data`) and parse date columns
 
 ### Step 3: Wrap `st_pivot_table` in `@st.fragment`
 
-Every toolbar interaction—dragging fields between Rows, Columns, and Values, sorting, filtering, or triggering server-side drill-downs—updates component state. Wrapping the pivot table in `@st.fragment` scopes those reruns to just the pivot section so data loading and other charts on the page do not re-execute:
+Every toolbar interaction — dragging fields between Rows, Columns, and Values, sorting, filtering, or triggering server-side drill-downs — updates component state. Wrapping the pivot table in `@st.fragment` scopes those reruns to just the pivot section so data loading and other charts on the page do not re-execute:
 
 ```python
 @st.fragment
@@ -237,14 +237,14 @@ def pivot_explorer() -> None:
 
 <Tip>
 
-`key` is required on `st_pivot_table` and persists the user's interactive configuration (field layout, expanded/collapsed groups, sorts, and filters) across reruns. When external Streamlit widgets override pivot config parameters (like `row_layout` or `show_values_as`), include those values in `key` so the new Python configuration takes effect cleanly instead of restoring an earlier frontend state snapshot. Because `streamlit-pivot` uses Components v2, callbacks such as `on_cell_click` and `on_config_change` take **no arguments**—read updated values from `st.session_state[key]`. Note that `cell_click["value"]` reports the raw aggregated measure value even when `show_values_as` transforms the displayed cell.
+`key` is required on `st_pivot_table` and persists the user's interactive configuration (field layout, expanded/collapsed groups, sorts, and filters) across reruns. When external Streamlit widgets override pivot config parameters (like `row_layout` or `show_values_as`), include those values in `key` so the new Python configuration takes effect cleanly instead of restoring an earlier frontend state snapshot. Because `streamlit-pivot` uses Components v2, callbacks such as `on_cell_click` and `on_config_change` take **no arguments** — read updated values from `st.session_state[key]`. Note that `cell_click["value"]` reports the raw aggregated measure value even when `show_values_as` transforms the displayed cell.
 
 </Tip>
 
 ### Step 4: Format values, apply conditional formatting, and enable viewer mode
 
 - **Number formats:** Pass d3-style patterns in `number_format` (such as `"$,.0f"`, `",.2f"`, or `".1%"`).
-- **Conditional formatting:** Combine `"data_bars"`, `"color_scale"`, and `"threshold"` rules. Anchoring a diverging color scale at `"mid_value": 0` highlights negative profit in red and positive profit in green—and translates directly into native Excel conditional formatting when users export `.xlsx`.
+- **Conditional formatting:** Combine `"data_bars"`, `"color_scale"`, and `"threshold"` rules. Anchoring a diverging color scale at `"mid_value": 0` highlights negative profit in red and positive profit in green — and translates directly into native Excel conditional formatting when users export `.xlsx`.
 - **Theme-aware presets:** `style="striped"` (along with `"compact"`, `"comfortable"`, `"minimal"`, and `"contrast"`) uses Streamlit CSS tokens (`var(--st-...)`), so light mode, dark mode, and custom themes stay consistent automatically.
 - **Locked viewer mode:** Setting `locked=True` prevents end users from modifying rows, columns, values, or aggregations while keeping sorting, filtering, `Show Values As`, drill-down on populated data cells, and Excel/CSV export available.
 
@@ -274,4 +274,4 @@ streamlit run app.py
 
 Try switching between **hierarchy** and **table** layouts, changing **Show Revenue as** to **Running total** or **QoQ change**, clicking a populated data cell to open the inline drill-down panel, or opening the toolbar download menu to export a formatted Excel workbook.
 
-For the full API reference—including synthetic (formula) measures, Top N and value filters, custom member grouping, and `values_axis="rows"` income-statement layouts—see the [`streamlit-pivot` README](https://github.com/streamlit/streamlit-pivot-table).
+For the full API reference — including synthetic (formula) measures, Top N and value filters, custom member grouping, and `values_axis="rows"` income-statement layouts — see the [`streamlit-pivot` README](https://github.com/streamlit/streamlit-pivot-table).

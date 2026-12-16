@@ -68,7 +68,7 @@ async def health():
 fastapi_app.mount("/dashboard", streamlit_app)
 ```
 
-Launch with `uvicorn main:fastapi_app --host 0.0.0.0 --port 8000`. Mounting also works in reverse—pass `routes=[Mount("/api", app=fastapi_app)]` to `st.App` when Streamlit owns `/` and FastAPI (or another ASGI app) lives at a subpath. For a complete walkthrough covering both directions, combined lifespans, middleware, `on_script_error`, programmatic secrets, and production deployment caveats, see [ASGI and FastAPI integration](/develop/concepts/architecture/asgi-and-fastapi).
+Launch with `uvicorn main:fastapi_app --host 0.0.0.0 --port 8000`. Mounting also works in reverse — pass `routes=[Mount("/api", app=fastapi_app)]` to `st.App` when Streamlit owns `/` and FastAPI (or another ASGI app) lives at a subpath. For a complete walkthrough covering both directions, combined lifespans, middleware, `on_script_error`, programmatic secrets, and production deployment caveats, see [ASGI and FastAPI integration](/develop/concepts/architecture/asgi-and-fastapi).
 
 For an end-to-end WebSocket mounting example, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 

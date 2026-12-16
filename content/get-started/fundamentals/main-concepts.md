@@ -86,7 +86,7 @@ If you are using Streamlit version 1.10.0 or higher, your main script should liv
 ## Data flow
 
 Streamlit's architecture lets you write apps the same way you write plain Python
-scripts—without callback graphs, manual event wiring, or out-of-sync UI state.
+scripts — without callback graphs, manual event wiring, or out-of-sync UI state.
 To keep simple apps simple, Streamlit apps use a clean default data flow: when
 something on the screen needs to update, Streamlit reruns your Python script
 from top to bottom.

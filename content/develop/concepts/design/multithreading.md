@@ -27,10 +27,10 @@ Don't forget that Streamlit has [fragments](/develop/concepts/architecture/fragm
 
 ## Long-running and background tasks
 
-Avoid running multi-minute blocking loops directly inside a script run—a blocking script keeps the user's session busy and, for CPU-heavy work, can slow down other users on the same server. Instead, offload the job and let a fragment poll its state so the UI stays interactive and the job survives reruns:
+Avoid running multi-minute blocking loops directly inside a script run — a blocking script keeps the user's session busy and, for CPU-heavy work, can slow down other users on the same server. Instead, offload the job and let a fragment poll its state so the UI stays interactive and the job survives reruns:
 
 1. **For I/O-bound concurrent calls** (such as calling several APIs at once), prefer `async def` with `asyncio.gather` inside a cached function, or [`@st.fragment(parallel=True)`](/develop/concepts/architecture/fragments#run-fragments-in-parallel).
-2. **For jobs that must survive reruns** (such as report exports, batch pipelines, or model runs), submit the work to a process-wide `ThreadPoolExecutor` cached with `@st.cache_resource`—or to an external worker queue such as Celery, RQ, Dramatiq, or an asynchronous warehouse query—store the job handle or ID in `st.session_state`, and poll progress inside [`@st.fragment(run_every="1s")`](/develop/api-reference/execution-flow/st.fragment):
+2. **For jobs that must survive reruns** (such as report exports, batch pipelines, or model runs), submit the work to a process-wide `ThreadPoolExecutor` cached with `@st.cache_resource` — or to an external worker queue such as Celery, RQ, Dramatiq, or an asynchronous warehouse query — store the job handle or ID in `st.session_state`, and poll progress inside [`@st.fragment(run_every="1s")`](/develop/api-reference/execution-flow/st.fragment):
 
 ```python
 from concurrent.futures import ThreadPoolExecutor
@@ -87,7 +87,7 @@ if result := st.session_state.get("job_result"):
     st.success(result)
 ```
 
-For multi-replica deployments or jobs that must survive container restarts, submit work to an external worker queue (such as Celery, RQ, Dramatiq, or an asynchronous warehouse query) instead of using an in-process `ThreadPoolExecutor`. While the external job itself survives restarts, any job ID stored only in `st.session_state` does not—persist job IDs (and user ownership) in a database, Redis, or URL query parameters if users need to reconnect to running jobs after a restart or page reload. For real-time event streaming from external workers without polling, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
+For multi-replica deployments or jobs that must survive container restarts, submit work to an external worker queue (such as Celery, RQ, Dramatiq, or an asynchronous warehouse query) instead of using an in-process `ThreadPoolExecutor`. While the external job itself survives restarts, any job ID stored only in `st.session_state` does not — persist job IDs (and user ownership) in a database, Redis, or URL query parameters if users need to reconnect to running jobs after a restart or page reload. For real-time event streaming from external workers without polling, see [Stream real-time logs with Socket.IO](/develop/tutorials/execution-flow/stream-logs-with-socketio).
 
 ## Threads created by Streamlit
 

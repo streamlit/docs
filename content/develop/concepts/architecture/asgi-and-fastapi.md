@@ -7,7 +7,7 @@ keywords: st.App, ASGI, FastAPI, Starlette, Uvicorn, mount Streamlit in FastAPI,
 
 # ASGI and FastAPI integration
 
-Streamlit's server is built on [Starlette](https://www.starlette.io/) and runs on [Uvicorn](https://www.uvicorn.org/). With [`st.App`](/develop/api-reference/server/st.app), your Streamlit app is a standard ASGI application—and mounting works in **both directions**:
+Streamlit's server is built on [Starlette](https://www.starlette.io/) and runs on [Uvicorn](https://www.uvicorn.org/). With [`st.App`](/develop/api-reference/server/st.app), your Streamlit app is a standard ASGI application — and mounting works in **both directions**:
 
 - **Mount Streamlit inside an existing FastAPI or Starlette service** when your API owns `/` and Streamlit runs at a subpath (such as `/dashboard`).
 - **Mount a FastAPI or other ASGI app inside `st.App`** when Streamlit owns `/` and you want a typed REST API, OpenAPI docs, or another ASGI service at a subpath (such as `/api` or `/socket.io`).

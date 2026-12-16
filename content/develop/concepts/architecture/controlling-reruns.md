@@ -11,14 +11,14 @@ Streamlit's execution model is designed around a simple idea: **keep simple apps
 
 By default, Streamlit runs your Python script from top to bottom whenever a user interacts with a widget. That model is a deliberate strength:
 
-- **No callback boilerplate:** Your UI is a plain, linear Python description of the current state—no manual event wiring or callback dependency graphs to maintain.
+- **No callback boilerplate:** Your UI is a plain, linear Python description of the current state — no manual event wiring or callback dependency graphs to maintain.
 - **No out-of-sync UI bugs:** Because the rendered view is derived directly from your script, you don't have to remember which charts or metrics depend on which filter.
 - **Easy for people and coding agents to read and maintain:** The query, logic, and output sit side by side, so teams can review changes quickly and coding agents can build and update apps reliably.
 
 As an app grows from a quick script into a multi-panel dashboard or workflow app, you never have to rewrite it or switch programming models. Most fast production apps follow a simple progression:
 
 1. **Start with plain Python:** Streamlit's in-place WebSocket updates, frontend message cache, and built-in table/chart/container interactions keep everyday apps responsive automatically.
-2. **Add caching for expensive work:** Decorate slow queries, data transforms, or model loads with [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) or [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource). Running Python takes milliseconds—caching removes the expensive work, and for many production apps it's all you need.
+2. **Add caching for expensive work:** Decorate slow queries, data transforms, or model loads with [`@st.cache_data`](/develop/api-reference/caching-and-state/st.cache_data) or [`@st.cache_resource`](/develop/api-reference/caching-and-state/st.cache_resource). Running Python takes milliseconds — caching removes the expensive work, and for many production apps it's all you need.
 3. **Scope or batch updates where it matters:** Add [`@st.fragment`](/develop/api-reference/execution-flow/st.fragment) (including `parallel=True` or keyed `st.rerun("key")`), `on_change="ignore"`, or [`st.form`](/develop/api-reference/execution-flow/st.form) to isolate heavy sections while keeping the exact same readable Python inside each block.
 
 ## What Streamlit optimizes automatically
@@ -26,7 +26,7 @@ As an app grows from a quick script into a multi-panel dashboard or workflow app
 Even without adding any decorators or callbacks, a rerun does **not** reload the browser page or re-send every large payload from scratch:
 
 - **In-place UI updates (no page reload):** Streamlit sends delta messages over a persistent WebSocket connection and updates the existing page in place. Elements whose identity stays the same across reruns (such as widgets and elements with a stable `key`) preserve their state instead of remounting.
-- **Frontend message cache:** While small unchanged messages are still sent on a rerun, eligible large elements—such as large dataframes and charts—are hashed and cached in the browser. When a rerun emits the same cached element again, Streamlit sends a lightweight hash reference instead of re-transmitting the full payload over the WebSocket.
+- **Frontend message cache:** While small unchanged messages are still sent on a rerun, eligible large elements — such as large dataframes and charts — are hashed and cached in the browser. When a rerun emits the same cached element again, Streamlit sends a lightweight hash reference instead of re-transmitting the full payload over the WebSocket.
 - **Fast reruns (`runner.fastReruns`):** Enabled by default, [`runner.fastReruns`](/develop/api-reference/configuration/config.toml#runner) starts a new full-script run immediately when a new interaction arrives and requests cooperative cancellation of the previous runner (note that blocking external calls like an in-flight database query may still finish before stopping; fragment reruns are handled separately).
 - **Interactions that avoid rerunning your script:** Many everyday interactions happen without rerunning your Python app script:
   - **Tables (`st.dataframe`):** For in-browser tables, scrolling, sorting, column resizing, hiding, pinning, reordering, searching, copying cells, and CSV download run purely in the browser. In lazy mode (`lazy=True` or automatic for large compatible dataframes), scrolling and sorting make lightweight server requests without rerunning your app script (browser search and CSV download are unavailable in lazy mode).
@@ -37,13 +37,13 @@ Even without adding any decorators or callbacks, a rerun does **not** reload the
 ### What actually happens on an interaction
 
 1. **Callback (optional):** If the widget has an `on_change` or `on_click` callback, it runs first.
-2. **Scoped Python execution:** Only the target scope runs—a single `@st.fragment`, one or more keyed fragments (`st.rerun("key")`), or the script with `@st.cache_data` / `@st.cache_resource` skipping cached work.
+2. **Scoped Python execution:** Only the target scope runs — a single `@st.fragment`, one or more keyed fragments (`st.rerun("key")`), or the script with `@st.cache_data` / `@st.cache_resource` skipping cached work.
 3. **WebSocket deltas and message caching:** Streamlit sends delta messages over WebSocket, replacing eligible large unchanged messages with hash references from the frontend message cache.
 4. **In-place frontend update:** The frontend reconciles the updated delta tree in place without reloading the browser page.
 
 ## Scale from simple scripts to fast, complex apps
 
-When an app grows beyond a simple script, combine a few built-in patterns to cache data, isolate heavy panels, or batch inputs—without leaving plain Python:
+When an app grows beyond a simple script, combine a few built-in patterns to cache data, isolate heavy panels, or batch inputs — without leaving plain Python:
 
 | Goal | Tool | What runs on interaction |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ if st.button("Run forecast", type="primary"):
 
 ### 3. Scope reruns to a section with `@st.fragment`
 
-Wrap an independent section—such as a chart with its own controls, a live search box, or a live-polling KPI card (`run_every="30s"`)—in `@st.fragment`. Interactions with widgets inside the fragment rerun only that function:
+Wrap an independent section — such as a chart with its own controls, a live search box, or a live-polling KPI card (`run_every="30s"`) — in `@st.fragment`. Interactions with widgets inside the fragment rerun only that function:
 
 ```python
 import streamlit as st
@@ -145,7 +145,7 @@ summary_kpis()
 regional_chart()
 ```
 
-Only the callback and the two targeted fragments execute. Every other element on the page stays untouched—giving you targeted updates without building or maintaining a separate callback graph. Note that keyed `st.rerun("<key>")` is only valid inside a widget callback (`on_change` or `on_click`); calling it directly in the main script or a fragment body raises an error. If another callback in the same interaction returns normally or calls `st.rerun()`, the interaction escalates to a full-app rerun.
+Only the callback and the two targeted fragments execute. Every other element on the page stays untouched — giving you targeted updates without building or maintaining a separate callback graph. Note that keyed `st.rerun("<key>")` is only valid inside a widget callback (`on_change` or `on_click`); calling it directly in the main script or a fragment body raises an error. If another callback in the same interaction returns normally or calls `st.rerun()`, the interaction escalates to a full-app rerun.
 
 ### 5. Skip hidden content and run independent sections in parallel
 
