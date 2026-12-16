@@ -66,7 +66,7 @@ A `requirements.txt` file is commonly saved in the root of your repository or fi
 
 If you manage your project with [`uv`](https://docs.astral.sh/uv/), declare your runtime dependencies in `pyproject.toml` and commit the generated `uv.lock` file to your repository so deployments resolve the exact same versions:
 
-```toml
+```toml filename="pyproject.toml"
 [project]
 name = "my-streamlit-app"
 version = "0.1.0"

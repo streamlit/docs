@@ -43,14 +43,14 @@ _playground_!)
 
 Streamlit provides optional extras for server performance and common integrations:
 
-| Extra                    | What it adds                                                                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `streamlit[performance]` | Faster HTTP parsing (`httptools`) and event-loop support (`uvloop`) for production deployments                                             |
-| `streamlit[auth]`        | OIDC authentication dependencies for [`st.login`](/develop/api-reference/user/st.login)                                                    |
-| `streamlit[charts]`      | Optional charting libraries ([`st.pyplot`](/develop/api-reference/charts/st.pyplot), `st.graphviz_chart`, `st.plotly_chart`)               |
-| `streamlit[pdf]`         | PDF display dependencies for [`st.pdf`](/develop/api-reference/media/st.pdf)                                                               |
-| `streamlit[snowflake]`   | Snowflake connector dependencies for [`st.connection("snowflake")`](/develop/api-reference/connections/st.connections.snowflakeconnection) |
-| `streamlit[sql]`         | SQLAlchemy dependencies for [`st.connection("sql")`](/develop/api-reference/connections/st.connections.sqlconnection)                      |
+| Extra                    | What it adds                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `streamlit[performance]` | Faster HTTP parsing (`httptools`) and event-loop support (`uvloop`) for production deployments                                                                                                                                   |
+| `streamlit[auth]`        | OIDC authentication dependencies for [`st.login`](/develop/api-reference/user/st.login)                                                                                                                                          |
+| `streamlit[charts]`      | Optional charting libraries ([`st.pyplot`](/develop/api-reference/charts/st.pyplot), [`st.graphviz_chart`](/develop/api-reference/charts/st.graphviz_chart), [`st.plotly_chart`](/develop/api-reference/charts/st.plotly_chart)) |
+| `streamlit[pdf]`         | PDF display dependencies for [`st.pdf`](/develop/api-reference/media/st.pdf)                                                                                                                                                     |
+| `streamlit[snowflake]`   | Snowflake connector dependencies for [`st.connection("snowflake")`](/develop/api-reference/connections/st.connections.snowflakeconnection)                                                                                       |
+| `streamlit[sql]`         | SQLAlchemy dependencies for [`st.connection("sql")`](/develop/api-reference/connections/st.connections.sqlconnection)                                                                                                            |
 
 Combine extras as needed, for example `pip install "streamlit[performance,sql]"` or `uv add "streamlit[performance,sql]"`.
 

@@ -29,7 +29,7 @@ For a single-page app, delete `app_pages/`, place your UI directly in `streamlit
 
 ## Project structure
 
-```text
+```none filename="Directory structure" hideCopyButton
 my-streamlit-app/
 ├── pyproject.toml          # Dependencies, Ruff, ty, and pytest configuration
 ├── uv.lock                 # Locked dependency versions (commit to git)
@@ -57,7 +57,7 @@ my-streamlit-app/
 
 Store runtime dependencies, dev tooling, and test settings in a single `pyproject.toml` at the repository root:
 
-```toml
+```toml filename="pyproject.toml"
 [project]
 name = "my-streamlit-app"
 version = "0.1.0"
@@ -89,14 +89,14 @@ pythonpath = ["."]
 
 For production deployments, prefer `streamlit[performance]` to install Uvicorn's faster HTTP parser (`httptools`) and event loop (`uvloop`). Streamlit also provides extras for common integrations:
 
-| Extra                    | What it adds                                                                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `streamlit[performance]` | Faster HTTP parsing and event-loop support for Streamlit's server                                                                          |
-| `streamlit[auth]`        | OIDC authentication dependencies for [`st.login`](/develop/api-reference/user/st.login)                                                    |
-| `streamlit[charts]`      | Optional charting libraries ([`st.pyplot`](/develop/api-reference/charts/st.pyplot), `st.graphviz_chart`, `st.plotly_chart`)               |
-| `streamlit[pdf]`         | PDF rendering dependencies for [`st.pdf`](/develop/api-reference/media/st.pdf)                                                             |
-| `streamlit[snowflake]`   | Snowflake connector dependencies for [`st.connection("snowflake")`](/develop/api-reference/connections/st.connections.snowflakeconnection) |
-| `streamlit[sql]`         | SQLAlchemy dependencies for [`st.connection("sql")`](/develop/api-reference/connections/st.connections.sqlconnection)                      |
+| Extra                    | What it adds                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `streamlit[performance]` | Faster HTTP parsing and event-loop support for Streamlit's server                                                                                                                                                                |
+| `streamlit[auth]`        | OIDC authentication dependencies for [`st.login`](/develop/api-reference/user/st.login)                                                                                                                                          |
+| `streamlit[charts]`      | Optional charting libraries ([`st.pyplot`](/develop/api-reference/charts/st.pyplot), [`st.graphviz_chart`](/develop/api-reference/charts/st.graphviz_chart), [`st.plotly_chart`](/develop/api-reference/charts/st.plotly_chart)) |
+| `streamlit[pdf]`         | PDF rendering dependencies for [`st.pdf`](/develop/api-reference/media/st.pdf)                                                                                                                                                   |
+| `streamlit[snowflake]`   | Snowflake connector dependencies for [`st.connection("snowflake")`](/develop/api-reference/connections/st.connections.snowflakeconnection)                                                                                       |
+| `streamlit[sql]`         | SQLAlchemy dependencies for [`st.connection("sql")`](/develop/api-reference/connections/st.connections.sqlconnection)                                                                                                            |
 
 Combine extras as needed:
 
@@ -112,7 +112,7 @@ pip install "streamlit[performance,sql]"
 
 Keep secrets, local environment files, caches, and environment-specific skill symlinks out of version control:
 
-```gitignore
+```none filename=".gitignore"
 # Streamlit secrets & local environment
 .streamlit/secrets.toml
 .env
