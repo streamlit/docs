@@ -9,7 +9,7 @@ keywords: st.rerun, rerun, script, execution, control flow, experimental_rerun, 
 
 ### Caveats for `st.rerun`
 
-`st.rerun` is one of the tools to control the logic of your app. While it is great for prototyping, there can be adverse side effects:
+`st.rerun` is a useful tool to control execution flow, especially when targeting a named fragment (`st.rerun("<key>")`) from a callback. When triggering full-script reruns (`st.rerun()`), keep a few caveats in mind:
 
 - Additional script runs may be inefficient and slower.
 - Excessive reruns may complicate your app's logic and be harder to follow.

@@ -49,6 +49,23 @@ python -m streamlit run your_script.py
 streamlit run your_script.py
 ```
 
+## Run with `st.App` or an ASGI server
+
+Because Streamlit runs on Starlette and Uvicorn, you can wrap your script with [`st.App`](/develop/api-reference/server/st.app) to add custom HTTP routes, middleware, or lifespan hooks, mount Streamlit inside an existing FastAPI or Starlette application, or serve it directly with Uvicorn:
+
+```python
+# asgi_app.py
+import streamlit as st
+
+app = st.App("your_script.py")
+```
+
+```bash
+uvicorn asgi_app:app --host 0.0.0.0 --port 8501
+```
+
+For FastAPI mounting examples, custom routes, error monitoring (`on_script_error`), and production caveats, see [ASGI and FastAPI integration](/develop/concepts/architecture/asgi-and-fastapi).
+
 ## Run your app for AI agents
 
 AI agents can use a running app without a browser through the experimental agent API. This lets a coding agent check its own changes, and lets assistants like Claude and ChatGPT use your app as a tool over MCP. To turn it on for one run, pass the configuration option on the command line:

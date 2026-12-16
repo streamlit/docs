@@ -7,7 +7,7 @@ keywords: performance, slow app, fast app, optimization, caching, st.cache_data,
 
 # Optimizing app performance
 
-Streamlit reruns your script from top to bottom whenever a user interacts with a widget. This makes apps simple to write, but it also means slow code runs again on every interaction unless you tell Streamlit otherwise. This guide brings together the techniques that make apps fast and keep them responsive while slow work is unavoidable.
+By default, Streamlit reruns your script from top to bottom whenever a user interacts with a widget, while updating the browser page in place and caching eligible large unchanged payloads in the frontend message cache. This makes apps simple to write, and built-in tools like caching, fragments, keyed fragment reruns, and buffered inputs let you avoid unnecessary Python work as your app grows. This guide brings together the techniques that make apps fast and keep them responsive while slow work is unavoidable. For a full overview of how Streamlit handles and scopes reruns, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns).
 
 ## Summary
 
@@ -72,6 +72,28 @@ def live_metrics():
 
 live_metrics()
 ```
+
+### Target specific fragments from outside widgets
+
+When a widget *outside* a fragment (such as a filter bar or refresh button) only needs to update one or two sections, give each fragment a `key` and call [`st.rerun`](/develop/api-reference/execution-flow/st.rerun) from the widget's `on_change` or `on_click` callback:
+
+```python
+@st.fragment(key="sales_chart")
+def sales_chart():
+    region = st.session_state.get("region", "Americas")
+    st.bar_chart(load_sales(region))
+
+
+st.selectbox(
+    "Region",
+    ["Americas", "EMEA", "APAC"],
+    key="region",
+    on_change=lambda: st.rerun("sales_chart"),
+)
+sales_chart()
+```
+
+Pass a list of keys (`st.rerun(["sales_chart", "sales_table"])`) to update multiple fragments at once without rerunning the rest of the page. For details, see [Target a fragment from outside with a key](/develop/concepts/architecture/fragments#target-a-fragment-from-outside-with-a-key).
 
 ### Run slow, independent fragments in parallel
 

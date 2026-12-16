@@ -49,4 +49,12 @@ Stream Polars `LazyFrame` tables with `lazy=True` and paginate multi-million-row
 
 </RefCard>
 
+<RefCard href="/develop/tutorials/elements/interactive-pivot-tables">
+
+<h5>Build interactive pivot tables with streamlit-pivot</h5>
+
+Create multi-dimensional pivot tables with hierarchical rows, subtotals, conditional formatting, drill-down, and Excel export.
+
+</RefCard>
+
 </TileContainer>

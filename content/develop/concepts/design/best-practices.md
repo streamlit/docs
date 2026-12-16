@@ -43,7 +43,7 @@ Many popular community components now have native equivalents. Community compone
 | Cookie managers for sign-in | [`st.login`](/develop/api-reference/user/st.login) and [`st.user`](/develop/api-reference/user/st.user)                                                                                        |
 | Hand-built pagination       | [`st.pagination`](/develop/api-reference/widgets/st.pagination)                                                                                                                                |
 
-A community component is still the right choice for behavior Streamlit doesn't provide, like pivot tables, per-column filter menus, or JavaScript callbacks in ECharts options. Before adopting one, check that it's actively maintained and compatible with your Streamlit version.
+For multi-dimensional pivot tables, subtotals, and hierarchical row grouping, use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) package from the Streamlit team (see [Build interactive pivot tables with `streamlit-pivot`](/develop/tutorials/elements/interactive-pivot-tables)). A community component is still the right choice for other specialized behavior Streamlit doesn't provide, like per-column filter menus or JavaScript callbacks in ECharts options. Before adopting one, check that it's actively maintained and compatible with your Streamlit version.
 
 ## Style your app with theming
 
@@ -177,13 +177,14 @@ For more information, see [Session State](/develop/concepts/architecture/session
 
 ## Keep your app fast
 
-- Cache data loading and expensive computation with `st.cache_data`, and shared resources like clients and models with `st.cache_resource`.
+- Cache data loading and expensive computation with `st.cache_data` (pair `ttl` with `refresh_mode="background"` to avoid stalling users on expiry), and shared resources like clients and models with `st.cache_resource`.
+- Scope reruns to independent sections with [`@st.fragment`](/develop/concepts/architecture/fragments) (or trigger named fragments from outside widgets with `st.rerun("key")` in callbacks), and use `@st.fragment(parallel=True)` to overlap slow independent queries.
 - Render titles, filters, and other fast UI before slow work, and use `st.skeleton` to reserve space for slow elements.
 - Use `@st.fragment(run_every=...)` for live updates instead of `while True` loops or `time.sleep()` with `st.rerun()`.
-- Use forms to batch inputs that feed expensive work.
+- Use `st.form` or `on_change="ignore"` to batch inputs that feed expensive work without intermediate reruns.
 - Don't run expensive code inside hidden tabs or collapsed expanders.
 
-For explanations and examples, see [Optimizing app performance](/develop/concepts/design/performance). For guidance on charts, see [Choosing and using charts](/develop/concepts/design/charts).
+For explanations and examples, see [Controlling reruns](/develop/concepts/architecture/controlling-reruns) and [Optimizing app performance](/develop/concepts/design/performance). For guidance on charts, see [Choosing and using charts](/develop/concepts/design/charts).
 
 ## Keep your app secure
 

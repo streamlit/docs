@@ -383,6 +383,12 @@ Choose between lazy loading and SQL pagination based on where your data lives:
 
 For a complete side-by-side walkthrough of both patterns, see [Browse and filter large tables without freezing](/develop/tutorials/elements/large-tables-lazy-and-pagination).
 
+<Tip>
+
+Need multi-dimensional pivot tables, collapsible row hierarchies, subtotals, conditional formatting, or formatted Excel exports? Use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) component (`pip install streamlit-pivot`), built by the Streamlit team on Components v2. See [Build interactive pivot tables with `streamlit-pivot`](/develop/tutorials/elements/interactive-pivot-tables).
+
+</Tip>
+
 ## Limitations
 
 - Streamlit casts all column names to strings internally, so `st.data_editor` will return a DataFrame where all column names are strings.

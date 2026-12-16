@@ -107,7 +107,7 @@ Widget keys do more than connect widgets to Session State:
 
 A callback is a python function which gets called when an input widget changes.
 
-**Order of execution**: When updating Session state in response to **events**, a callback function gets executed first, and then the app is executed from top to bottom.
+**Order of execution**: When updating Session state in response to **events**, a callback function gets executed first, and then the app is executed from top to bottom. If the callback calls [`st.rerun("<fragment_key>")`](/develop/concepts/architecture/fragments#target-a-fragment-from-outside-with-a-key), only the named fragment(s) execute instead of a full-script rerun.
 
 Callbacks can be used with widgets using the parameters `on_change` (or `on_click`), `args`, and `kwargs`:
 

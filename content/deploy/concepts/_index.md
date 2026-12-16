@@ -28,4 +28,10 @@ If you're using Streamlit Community Cloud, we'll do most of the work for you!
         bold="Secrets."
         href="/deploy/concepts/secrets"
     >Understand the basics of secret management.</InlineCallout>
+    <InlineCallout
+        color="lightBlue-70"
+        icon="speed"
+        bold="Scaling and production deployment."
+        href="/deploy/concepts/production-scaling"
+    >Size, tune, and horizontally scale Streamlit apps with sticky sessions, cache budgets, and observability.</InlineCallout>
 </InlineCalloutContainer>

@@ -7,7 +7,7 @@ keywords: streamlit caching, st.cache_data, st.cache_resource, performance optim
 
 # Caching overview
 
-Streamlit runs your script from top to bottom at every user interaction or code change. This execution model makes development super easy. But it comes with two major challenges:
+By default, Streamlit runs your script from top to bottom on user interactions or code changes. This execution model makes development straightforward, and you can combine caching with [fragments, callbacks, forms, and `on_change="ignore"`](/develop/concepts/architecture/controlling-reruns) to keep complex apps fast. Without caching, full reruns come with two major challenges:
 
 1. Long-running functions run again and again, which slows down your app.
 2. Objects get recreated again and again, which makes it hard to persist them across reruns or sessions.

@@ -399,6 +399,7 @@ st.write(date_range)
 - **Map ECharts indices to the source.** ECharts `data_indices` are series-local and address `dataset.source` rows (without transforms) or `series.data`. With a dataset `filter` transform, they are positions among the filtered rows, so apply the same filter in pandas before indexing. Graph and sankey series report nodes and edges as separate groups (`data_type` `"node"` or `"edge"`), which makes `st.echarts_chart` a great choice for click-through on network and flow charts.
 - **Target an axis on an ECharts brush.** Set `"brush": {"xAxisIndex": "all"}` so brushed regions appear in `event.selection.areas`.
 - **Set `key` to preserve selections.** Set `key` on ECharts, Altair, Vega-Lite, and pydeck charts to keep a selection when the data changes. Without a key, changing the chart resets the selection. Plotly selections reset whenever the figure changes, even with a key.
+- **Use client-side interactions when Python doesn't need to know.** Tooltips, legend toggling, ECharts `dataZoom` sliders and `visualMap` filters, and Altair linked brushing (with the default `on_select="ignore"`) all run entirely in the browser with zero Python reruns.
 - **Type-annotate selection events.** Import `EChartsState`, `VegaLiteState`, `PlotlyState`, or `PydeckState` from `streamlit.typing`.
 
 For a complete multi-chart dashboard with cross-filtering, URL-bound filters, and parallel fragments, see [Build a cross-filtered dashboard with ECharts](/develop/tutorials/elements/cross-filtered-echarts-dashboard).

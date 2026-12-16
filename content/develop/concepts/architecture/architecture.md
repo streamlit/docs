@@ -43,6 +43,12 @@ In general, you can do one of the following to resolve or reduce this limitation
 - Convert media to a Base64 encoded data URI before passing it to a Streamlit command. This passes the media data through the WebSocket instead of using Streamlit's media storage which is accessed through HTTP requests.
 - Save dynamically generated files to a stable location outside of your server replicas (e.g. S3 storage), and pass the external URLs to Streamlit commands. This avoids Streamlit's media storage.
 
-Enabling session affinity is a general solution which resolves the limitation for both media files and uploaded files. For configuration details, consult your deployment platform’s documentation.
+Enabling session affinity is a general solution which resolves the limitation for both media files and uploaded files. When running multiple replicas, also keep these settings in mind:
+
+- Share cookie secrets across all replicas: if your app uses [`st.login`](/develop/api-reference/user/st.login), set the same `cookie_secret` under `[auth]` in your secrets configuration (`auth.cookie_secret` is required for built-in authentication and overrides `server.cookieSecret`). For other signed cookies, set the same [`server.cookieSecret`](/develop/api-reference/configuration/config.toml#server) across replicas.
+- By default, Streamlit keeps a disconnected session alive for up to `120` seconds ([`server.disconnectedSessionTTL`](/develop/api-reference/configuration/config.toml#server), subject to a default 128-session disconnected cache limit) so users with brief network drops can reconnect to their existing session when sticky sessions are enabled.
+- Bound in-memory serialized `@st.cache_data` storage per replica with [`server.maxCacheDataSize`](/develop/api-reference/configuration/config.toml#server).
+
+For concrete sticky-session configurations (Kubernetes, Nginx, AWS ALB), performance extras (`streamlit[performance]`), and horizontal scaling guidance, see [Scaling and production deployment](/deploy/concepts/production-scaling).
 
 Using Base64 encoded data URIs or external file storage can straightforwardly resolve the limitation for media files, but are not complete solutions to resolve the limitation for file uploads. For more information, see GitHub issue [#4173](https://github.com/streamlit/streamlit/issues/4173).
