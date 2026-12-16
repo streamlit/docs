@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 <url><loc>https://docs.streamlit.io</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/deploy/concepts</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/deploy/concepts/dependencies</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/deploy/concepts/secrets</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://docs.streamlit.io/deploy/snowflake</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -37,10 +41,6 @@
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app/indexability</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app/share-previews</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/streamlit-community-cloud/status</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://docs.streamlit.io/deploy/concepts</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://docs.streamlit.io/deploy/concepts/dependencies</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://docs.streamlit.io/deploy/concepts/secrets</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://docs.streamlit.io/deploy/snowflake</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/tutorials</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/tutorials/docker</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://docs.streamlit.io/deploy/tutorials/kubernetes</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
