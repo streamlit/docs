@@ -1,8 +1,8 @@
 ---
 title: App design concepts and considerations
 slug: /develop/concepts/design
-description: Explore comprehensive guides about app design including best practices, charts, performance, advanced dashboards, editing and writing back data, layouts and containers, updating elements, button behavior, custom styling, dataframe design, multithreading, and timezone handling.
-keywords: app design, best practices, charts, performance, dashboards, advanced dashboards, writeback, editable tables, BI dashboards, streamlit design, ui design, layouts, containers, button behavior, custom styling, dataframes, multithreading, timezone handling, app layout, user experience
+description: Explore comprehensive guides about app design including best practices, project setup, charts, performance, advanced dashboards, editing and writing back data, layouts and containers, updating elements, button behavior, custom styling, dataframe design, multithreading, and timezone handling.
+keywords: app design, best practices, project setup, charts, performance, dashboards, advanced dashboards, writeback, editable tables, BI dashboards, streamlit design, ui design, layouts, containers, button behavior, custom styling, dataframes, multithreading, timezone handling, app layout, user experience
 ---
 
 # App design concepts and considerations
@@ -14,6 +14,14 @@ keywords: app design, best practices, charts, performance, dashboards, advanced 
 <h5>Best practices for building Streamlit apps</h5>
 
 Follow recommended patterns for styling, layout, widgets, navigation, state, security, and type checking.
+
+</RefCard>
+
+<RefCard href="/develop/concepts/design/project-setup">
+
+<h5>Project setup for maintainable Streamlit apps</h5>
+
+Set up a production-ready Streamlit repository with `uv`, `pyproject.toml`, optional extras, Ruff, `ty`, `pytest`, `.gitignore`, and `AGENTS.md`.
 
 </RefCard>
 

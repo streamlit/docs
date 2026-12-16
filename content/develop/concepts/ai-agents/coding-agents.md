@@ -29,6 +29,8 @@ If you use Snowflake CoCo, you don't need to run the command: CoCo includes the 
 
 For all options, see [`streamlit skills`](/develop/api-reference/cli/skills).
 
+To make every clone of your repository self-bootstrapping for coding agents, add an `AGENTS.md` file at your repository root that runs `uv run streamlit skills --yes` and lists your project's lint, type-check, and test commands. See [Project setup](/develop/concepts/design/project-setup) and the [`project-starter` template](https://github.com/streamlit/streamlit/tree/develop/lib/streamlit/.agents/skills/developing-with-streamlit/assets/templates/project-starter) for a ready-to-adapt `AGENTS.template.md`.
+
 <Tip>
 
 When you run an app locally and a coding agent is installed on your machine, Streamlit can suggest installing the skills.

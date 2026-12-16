@@ -83,6 +83,8 @@ site_menu:
     url: /develop/concepts/design
   - category: Develop / Concepts / App design / Best practices
     url: /develop/concepts/design/best-practices
+  - category: Develop / Concepts / App design / Project setup
+    url: /develop/concepts/design/project-setup
   - category: Develop / Concepts / App design / Accessibility
     url: /develop/concepts/design/accessibility
   - category: Develop / Concepts / App design / Using layouts and containers

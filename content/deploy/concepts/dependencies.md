@@ -61,3 +61,29 @@ numpy>=2.0,<3
 ```
 
 A `requirements.txt` file is commonly saved in the root of your repository or file directory. If you are using Streamlit Community Cloud, see [Add Python dependencies](/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies#add-python-dependencies) for more information. Otherwise, check your platform's documentation.
+
+### `uv` and `pyproject.toml`
+
+If you manage your project with [`uv`](https://docs.astral.sh/uv/), declare your runtime dependencies in `pyproject.toml` and commit the generated `uv.lock` file to your repository so deployments resolve the exact same versions:
+
+```toml
+[project]
+name = "my-streamlit-app"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit[performance]",
+]
+
+[tool.uv]
+package = false
+```
+
+For production deployments, install only runtime dependencies (skipping dev tools like `pytest`, `ruff`, and `ty`):
+
+```bash
+uv sync --no-dev
+uv run --no-dev streamlit run streamlit_app.py --server.headless=true
+```
+
+Streamlit Community Cloud natively detects `uv.lock` and uses it automatically. For a full production project setup including optional extras, linting, type checking, and tests, see [Project setup](/develop/concepts/design/project-setup).

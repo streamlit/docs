@@ -20,7 +20,7 @@ Streamlit gives you many ways to build the same app. This guide collects recomme
 7. Initialize Session State in one place, and give widgets stable keys.
 8. Cache expensive work, and don't loop your script for live updates.
 9. Keep secrets in `st.secrets`, and use parameterized queries.
-10. Type-check your app.
+10. Lint and type-check your app.
 
 ## Prefer native features
 
@@ -153,6 +153,8 @@ For selection widgets, consider how many options there are and whether users sho
 
 - Move shared logic, like data loading and helpers, into modules that your pages import.
 
+For a full production repository layout (`pyproject.toml`, `uv`, `.gitignore`, `tests/`, and `AGENTS.md`), see [Project setup](/develop/concepts/design/project-setup) or start from the [`project-starter` template](https://github.com/streamlit/streamlit/tree/develop/lib/streamlit/.agents/skills/developing-with-streamlit/assets/templates/project-starter).
+
 ## Manage state and keys
 
 - **Initialize Session State in one place**, near the top of your script, so it's easy to see what state your app uses.
@@ -205,12 +207,12 @@ For explanations and examples, see [Optimizing app performance](/develop/concept
 
 For more information, see [Security reminders](/develop/concepts/connections/security-reminders).
 
-## Type-check your app
+## Lint and type-check your app
 
-Streamlit's public API has type annotations. Run a type checker like [ty](https://docs.astral.sh/ty/) or [mypy](https://mypy-lang.org/) on your app to catch mistakes, like misspelled parameters, before you run it.
+Use [Ruff](https://docs.astral.sh/ruff/) to lint and format your app code consistently, and run a type checker like [ty](https://docs.astral.sh/ty/) or [mypy](https://mypy-lang.org/) to catch mistakes like misspelled parameters before you run it. Streamlit's public API has type annotations:
 
 ```python
 st.slider("Count", min_value=0, maximum=10)  # A type checker flags this call
 ```
 
-To annotate values that Streamlit returns, like chart selection events or data editor state, import types from `streamlit.typing`.
+To annotate values that Streamlit returns, like chart selection events or data editor state, import types from `streamlit.typing`. For recommended Ruff, `ty`, and `pytest` configuration in `pyproject.toml`, see [Project setup](/develop/concepts/design/project-setup).
