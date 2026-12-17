@@ -14,15 +14,13 @@ for = "/*.md"
 Content-Type = "text/markdown; charset=utf-8"
 X-Robots-Tag = "noindex"
 
-# IMPORTANT: Keep this in sync with next.config.js
+# IMPORTANT: Keep this in sync with next.config.js and with SECURITY_HEADERS in
+# netlify/edge-functions/markdown.mjs
 [[headers]]
 for = "/*"
 [headers.values]
 Strict-Transport-Security = "max-age=31536000; includeSubDomains"
 X-Content-Type-Options = "nosniff"
-# Agents asking for Accept: text/markdown get Markdown at the same URL (see
-# netlify/edge-functions/markdown.mjs), so caches must key on Accept.
-Vary = "Accept"
 Content-Security-Policy = """
 upgrade-insecure-requests; \
 frame-ancestors 'self' ; \

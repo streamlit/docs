@@ -21,6 +21,7 @@ export const HOME_MARKDOWN = "/llms.txt";
 
 // Custom headers from netlify.toml don't apply to responses an edge function
 // builds itself, so these repeat the ones from its "/*" rule that matter here.
+// scripts/markdown-edge.test.mjs checks that the values match.
 const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
@@ -36,15 +37,20 @@ There's no page at this address on docs.streamlit.io. These pages can help you f
 - [Streamlit home page](https://streamlit.io)
 `;
 
-// Quality value for each media range in an Accept header.
+// Quality value for each media range in an Accept header. A q that isn't a
+// number counts as 0.
 function parseAccept(header) {
   const ranges = new Map();
   for (const part of header.split(",")) {
-    const [range, ...params] = part.trim().toLowerCase().split(";");
+    const [range, ...params] = part
+      .split(";")
+      .map((s) => s.trim().toLowerCase());
     if (!range) continue;
-    const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
-    const quality = q ? Number.parseFloat(q.slice(2)) : 1;
-    ranges.set(range.trim(), Number.isNaN(quality) ? 0 : quality);
+    const q = params
+      .map((param) => param.split("=").map((s) => s.trim()))
+      .find(([name]) => name === "q");
+    const quality = q ? Number(q[1]) : 1;
+    ranges.set(range, Number.isNaN(quality) ? 0 : quality);
   }
   return ranges;
 }
@@ -72,6 +78,14 @@ export function markdownPath(path) {
   return path.endsWith(".md") ? null : `${path}.md`;
 }
 
+// The response Netlify served, marked as depending on Accept, since the same
+// URL can give other Markdown requests a Markdown response.
+function varyOnAccept(response) {
+  const copy = new Response(response.body, response);
+  copy.headers.append("Vary", "Accept");
+  return copy;
+}
+
 function markdownResponse(request, body, status, extraHeaders = {}) {
   return new Response(request.method === "HEAD" ? null : body, {
     status,
@@ -93,27 +107,35 @@ export default async function handler(request, context) {
   const path = canonicalPath(url.pathname);
   const markdown = markdownPath(path);
 
-  if (markdown) {
-    // Don't follow redirects: public/_redirects moves pages, e.g. everything under
-    // "/develop/api-reference/testing/", and a moved page must stay a redirect.
-    const page = await fetch(new URL(markdown, url), {
-      method: request.method,
-      redirect: "manual",
-    });
-    if (page.ok) {
-      return markdownResponse(request, page.body, 200, {
-        Link: `<${SITE_URL}${path}>; rel="canonical"`,
-      });
-    }
-    await page.body?.cancel();
-  }
-
-  // No Markdown version. Let Netlify answer so redirects and non-page files (images,
-  // sitemap.xml) still work, and only turn a real 404 into Markdown.
+  // Netlify answers first, so its redirects and URL normalization apply exactly
+  // as they do for browsers: a page that public/_redirects moves stays a 301.
+  // Only a page Netlify serves as a 200 can be served as Markdown.
   const response = await context.next();
-  if (response.status !== 404) return response;
+  if (response.status === 404) {
+    await response.body?.cancel();
+    return markdownResponse(request, NOT_FOUND, 404);
+  }
+  // A .md copy is already Markdown.
+  if (!markdown) return response;
+  if (response.status !== 200) return varyOnAccept(response);
+
+  // Set the path instead of resolving it against the request URL, so a path
+  // like "//host" can't send the fetch to another site. Don't follow redirects:
+  // only the .md copy itself counts.
+  const twin = new URL(url.origin);
+  twin.pathname = markdown;
+  const page = await fetch(twin, {
+    method: request.method,
+    redirect: "manual",
+  });
+  if (!page.ok) {
+    await page.body?.cancel();
+    return varyOnAccept(response);
+  }
   await response.body?.cancel();
-  return markdownResponse(request, NOT_FOUND, 404);
+  return markdownResponse(request, page.body, 200, {
+    Link: `<${SITE_URL}${path}>; rel="canonical"`,
+  });
 }
 
 export const config = {

@@ -19,11 +19,32 @@ const PREFERS_MARKDOWN = [
   "text/markdown",
   "text/markdown, text/html;q=0.9",
   "*/*, text/markdown",
+  "text/markdown; q = 0.9, text/html; q = 0.5",
 ];
-const PREFERS_HTML = [BROWSER, "text/markdown;q=0.1, text/html", ""];
+const PREFERS_HTML = [
+  BROWSER,
+  "text/markdown;q=0.1, text/html",
+  "text/markdown; q = 0.1, text/html",
+  "text/markdown;q=oops",
+  "",
+];
 
 const PREVIEW = "https://deploy-preview-1--streamlit-docs.netlify.app";
 const BUTTON = "/develop/api-reference/widgets/st.button";
+
+// The "/*" header rule in netlify.toml. Netlify doesn't apply it to responses
+// the edge function builds, so the function has to repeat its security headers.
+const siteRule = fs
+  .readFileSync(new URL("../netlify.toml", import.meta.url), "utf8")
+  .split("[[headers]]")
+  .find((rule) => rule.includes('for = "/*"\n'));
+
+function assertSecurityHeaders(response) {
+  for (const name of ["Strict-Transport-Security", "X-Content-Type-Options"]) {
+    const [, value] = siteRule.match(new RegExp(`^ *${name} = "(.*)"$`, "m"));
+    assert.equal(response.headers.get(name), value, name);
+  }
+}
 
 function request(path, accept = "text/markdown", method = "GET") {
   return new Request(`${PREVIEW}${path}`, {
@@ -44,8 +65,22 @@ function serveFiles(t, files) {
   });
 }
 
+// What Netlify serves for a page, before the function changes anything.
+function html() {
+  return new Response("<html></html>", {
+    headers: {
+      "Content-Type": "text/html; charset=UTF-8",
+      Vary: "Accept-Encoding",
+    },
+  });
+}
+
+function redirect(location) {
+  return new Response(null, { status: 301, headers: { Location: location } });
+}
+
 // A Netlify context whose next() returns what the CDN would have served.
-function context(response = new Response("<html></html>")) {
+function context(response = html()) {
   const calls = [];
   return {
     calls,
@@ -116,18 +151,15 @@ test("a page with a Markdown version is served as Markdown at its own URL", asyn
     response.headers.get("link"),
     '<https://docs.streamlit.io/develop>; rel="canonical"',
   );
-  assert.equal(
-    response.headers.get("strict-transport-security"),
-    "max-age=31536000; includeSubDomains",
-  );
-  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assertSecurityHeaders(response);
   assert.equal(response.headers.get("x-robots-tag"), null);
   assert.equal(await response.text(), "# Develop\n");
   assert.equal(
     String(fetch.mock.calls[0].arguments[0]),
     `${PREVIEW}/develop.md`,
   );
-  assert.deepEqual(ctx.calls, []);
+  assert.equal(fetch.mock.calls[0].arguments[1].redirect, "manual");
+  assert.deepEqual(ctx.calls, ["next"]);
 });
 
 test("an API page with a dot in its URL is served as Markdown", async (t) => {
@@ -161,47 +193,71 @@ test("the home page's Markdown version is the documentation index", async (t) =>
   assert.equal(String(fetch.mock.calls[0].arguments[0]), `${PREVIEW}/llms.txt`);
 });
 
-test("without a Markdown version, Netlify's redirect still applies", async (t) => {
-  serveFiles(t, {});
-  const redirect = new Response(null, {
-    status: 301,
-    headers: { Location: "/develop/api-reference/app-testing/st.testing" },
+test("Netlify's redirects win, even where a Markdown version exists", async (t) => {
+  const fetch = serveFiles(t, {
+    "/develop/api-reference/testing/st.testing.md": "# Old\n",
   });
   const response = await handler(
     request("/develop/api-reference/testing/st.testing"),
-    context(redirect),
+    context(redirect("/develop/api-reference/app-testing/st.testing")),
   );
-  assert.equal(response, redirect);
+  assert.equal(response.status, 301);
+  assert.equal(
+    response.headers.get("location"),
+    "/develop/api-reference/app-testing/st.testing",
+  );
+  assert.equal(response.headers.get("vary"), "Accept");
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("a page without a Markdown version stays HTML, marked as varying on Accept", async (t) => {
+  serveFiles(t, {});
+  const response = await handler(
+    request("/1.42.0/develop/api-reference/widgets/st.button"),
+    context(),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("content-type"),
+    "text/html; charset=UTF-8",
+  );
+  assert.equal(response.headers.get("vary"), "Accept-Encoding, Accept");
+  assert.equal(await response.text(), "<html></html>");
 });
 
 test("a redirected .md doesn't count as the page's Markdown version", async (t) => {
-  // "/old/*" redirects, so "/old/x.md" would answer 301 too. fetch must not
-  // follow it, or the old URL would serve the new page's Markdown as a 200.
-  const fetch = t.mock.method(
-    globalThis,
-    "fetch",
-    async () =>
-      new Response(null, {
-        status: 301,
-        headers: { Location: "/new/x.md" },
-      }),
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    redirect("/elsewhere.md"),
   );
-  const redirect = new Response(null, {
-    status: 301,
-    headers: { Location: "/new/x" },
-  });
-  const response = await handler(request("/old/x"), context(redirect));
+  const response = await handler(request("/develop"), context());
   assert.equal(fetch.mock.calls[0].arguments[1].redirect, "manual");
-  assert.equal(response, redirect);
+  assert.equal(
+    response.headers.get("content-type"),
+    "text/html; charset=UTF-8",
+  );
+});
+
+test("the .md fetch stays on the site for a path like //host", async (t) => {
+  const fetch = serveFiles(t, {});
+  await handler(request("//evil.example/x"), context());
+  const { origin, pathname } = new URL(fetch.mock.calls[0].arguments[0]);
+  assert.equal(origin, PREVIEW);
+  assert.equal(pathname, "//evil.example/x.md");
 });
 
 test("a non-page file is left to Netlify", async (t) => {
   serveFiles(t, {});
-  const file = new Response("User-agent: *\n", {
-    headers: { "Content-Type": "text/plain" },
-  });
-  const response = await handler(request("/robots.txt"), context(file));
-  assert.equal(response, file);
+  const response = await handler(
+    request("/robots.txt"),
+    context(
+      new Response("User-agent: *\n", {
+        headers: { "Content-Type": "text/plain" },
+      }),
+    ),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/plain");
+  assert.equal(await response.text(), "User-agent: *\n");
 });
 
 test("a missing page is a Markdown 404 that points agents somewhere useful", async (t) => {
@@ -218,10 +274,7 @@ test("a missing page is a Markdown 404 that points agents somewhere useful", asy
     "text/markdown; charset=utf-8",
   );
   assert.equal(response.headers.get("vary"), "Accept");
-  assert.equal(
-    response.headers.get("strict-transport-security"),
-    "max-age=31536000; includeSubDomains",
-  );
+  assertSecurityHeaders(response);
   assert.ok(body.length >= 20);
   assert.match(body, /^# Page not found\n/);
   assert.ok(body.includes("https://docs.streamlit.io/llms.txt"));
