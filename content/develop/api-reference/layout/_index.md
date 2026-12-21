@@ -21,7 +21,8 @@ Streamlit provides several options for controlling how different elements are la
 Insert a titled panel container for dashboards.
 
 ```python
-with st.card("Revenue", caption="Last 12 months"):
+with st.card("Revenue", caption="Last 12 months") as card:
+    card.header_extras.button("Refresh")
     st.line_chart(df)
 ```
 

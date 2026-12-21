@@ -988,7 +988,8 @@ st.video("https://example.com/myvideo.mp4", format="video/mp4")
 Insert a titled panel container for dashboards.
 
 ```python
-with st.card("Revenue", caption="Last 12 months"):
+with st.card("Revenue", caption="Last 12 months") as card:
+    card.header_extras.button("Refresh")
     st.line_chart(df)
 ```
 
