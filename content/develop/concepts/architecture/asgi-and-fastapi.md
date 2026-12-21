@@ -55,6 +55,8 @@ uvicorn main:fastapi_app --host 0.0.0.0 --port 8000
 
 Your FastAPI endpoints are available at `http://localhost:8000/api/health` and your Streamlit app is served at `http://localhost:8000/dashboard/`.
 
+If you want everything in one file, pass a zero-argument function to `st.App` instead of a script path, like you would for `st.Page`. Streamlit calls the function on every full app rerun. Streamlit doesn't watch the source file for changes when you use a callable, so restart the process or use `uvicorn main:fastapi_app --reload` after you edit it. For other differences, see [`st.App`](/develop/api-reference/server/st.app).
+
 <Important>
 
 If you do not need custom startup logic of your own, you can pass `streamlit_app.lifespan()` directly: `fastapi_app = FastAPI(lifespan=streamlit_app.lifespan())`. Wiring `streamlit_app.lifespan()` into the parent app ensures eager runtime startup at server boot, clean ASGI shutdown, and execution of any custom `st.App(..., lifespan=...)` hooks. If omitted, Streamlit falls back to lazily auto-starting the runtime on the first request (shutting down via `atexit`) and skips custom `st.App` lifespan hooks.
