@@ -142,7 +142,7 @@ Tell them the required format:
 
 Place images at `public/images/api/<name>.jpg`.
 
-The image is the thumbnail on the command's tile. Many existing tiles have none, so if the user can't supply one before the PR, omit the `<Image>` line from the tiles rather than shipping a broken image, and add it back later.
+If no designer is available, a stand-in is acceptable: render an 862×816 HTML page in headless Chrome that matches the other layout tiles (lorem-ipsum page, Source Sans from `streamlit/frontend/app/src/assets/fonts/Source_Sans`, a dashed colored outline around the new element, pale placeholder bars), and convert it to JPG. Tell the user it is a stand-in. The image is the thumbnail on the command's tile. Many existing tiles have none, so if the user can't supply one before the PR, omit the `<Image>` line from the tiles rather than shipping a broken image, and add it back later.
 
 ## 5. Example apps
 
