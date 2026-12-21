@@ -244,6 +244,25 @@ with grid.cell(column_span="all"):
 
 <CodeTile>
 
+#### Card
+
+```python hideHeader
+# A titled panel for dashboards:
+with st.card("Revenue", caption="Last 12 months") as card:
+    st.line_chart(df)
+
+# Add compact controls to the right side of the header:
+card.header_extras.button("Refresh", icon=":material/refresh:")
+
+# A card with a drop shadow instead of an outline:
+with st.card("Summary", elevated=True):
+    st.metric("Active users", "1,204", "+8%")
+```
+
+</CodeTile>
+
+<CodeTile>
+
 #### Tabs
 
 ```python hideHeader

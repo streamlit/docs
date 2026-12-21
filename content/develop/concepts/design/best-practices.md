@@ -116,7 +116,7 @@ Small details in your copy make your app feel polished and accessible.
       st.button("Search")
   ```
 
-- **Use borders for grouping.** Use `border=True` on `st.container` or `st.metric` to draw a card. On `st.columns` and `st.grid`, `border=True` draws a border around each cell. Forms have a border by default.
+- **Use borders for grouping.** Use `st.card` for a titled panel with a header, or `border=True` on `st.container` or `st.metric` to draw a simple card. On `st.columns` and `st.grid`, `border=True` draws a border around each cell. Forms have a border by default.
 - **Use a wide layout for dashboards.** Call `st.set_page_config(layout="wide")` when your app shows a lot of data side by side.
 
 For more information, see [Using layouts and containers](/develop/concepts/design/layouts-and-containers).

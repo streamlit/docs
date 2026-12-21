@@ -12,7 +12,7 @@ By default, Streamlit renders elements top-to-bottom in the order they appear in
 ## Summary
 
 1. Use `st.sidebar` for persistent controls that stay visible across your app.
-2. Use `st.columns` to place elements side by side, and `st.grid` to lay out repeated tiles that reflow with the available width.
+2. Use `st.columns` to place elements side by side, and `st.grid` to lay out repeated tiles that reflow with the available width. Use `st.card` for a titled panel.
 3. Use `st.tabs`, `st.expander`, and `st.popover` to organize content behind collapsible or overlay containers.
 4. Use `st.container` to group elements and control display order independently from script order.
 5. Use `st.empty` to create a single-element placeholder that can be replaced or cleared.
