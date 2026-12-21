@@ -78,6 +78,11 @@ def get_github_source(func):
     """Returns a link to the source code on GitHub for a given command."""
     repo_prefix = f"https://github.com/streamlit/streamlit/blob/{VERSION}/lib/"
 
+    if isinstance(func, property) and func.fget is not None:
+        # For properties wrapped by a decorator (e.g. @property with
+        # @gather_metrics), link to the original getter instead of the wrapper.
+        func = func.fget
+
     if hasattr(func, "__dict__"):
         # For Streamlit commands (e.g. st.spinner) wrapped by decorator
         while "__wrapped__" in func.__dict__:

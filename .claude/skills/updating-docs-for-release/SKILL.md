@@ -19,7 +19,7 @@ State the target and previous versions before making changes.
 
 ## 1. Branch setup
 
-Branch from the latest `origin/main` (the local `main` is often stale), and **push the branch to `streamlit/docs`, not to a personal fork**. Netlify needs a maintainer to approve deploy previews for fork PRs, which blocked the 1.68 PR (#1643, closed and redone as #1645 from an in-repo branch). The `mayagbarnes` GitHub account only has read access. Push with an account that has write access to `streamlit/docs` (for example `sfc-gh-mbarnes`, via `gh auth switch`).
+Branch from the latest `origin/main`. Use a GitHub account with write access to `streamlit/docs`. Open the pull request from a branch in `streamlit/docs` to avoid the approval step for fork deploy previews.
 
 ```bash
 git fetch origin && git checkout -b docs/streamlit-x.y-release origin/main
@@ -275,7 +275,7 @@ For each relevant bullet, search for the command, parameter, config key, old wor
 - Extra prose and examples on existing API pages (anything around `<Autofunction>`, not the generated docstring itself)
 - `content/develop/quick-reference/api-cheat-sheet.md`
 - `content/develop/concepts/app-testing/cheat-sheet.md` when the change affects `AppTest` or widget testing
-- `content/develop/api-reference/testing/_index.md` and `st.testing.v1.AppTest.md`: new elements or containers usually add an `at.<name>` property (for example `at.bottom`, `at.echarts_chart`, `at.card`). Check `lib/streamlit/testing/v1/app_test.py` in the release tag for new properties.
+- `content/develop/api-reference/testing/_index.md` and `content/develop/api-reference/testing/apptest.md`: new elements or containers usually add an `at.<name>` property (for example `at.bottom`, `at.echarts_chart`, `at.card`). Check `lib/streamlit/testing/v1/app_test.py` in the release tag for new properties.
 
 Do not edit historical yearly release-note pages.
 

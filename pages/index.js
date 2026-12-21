@@ -216,9 +216,9 @@ export default function Home({ window, menu }) {
                 <i className="material-icons-sharp">event_available</i>
                 <h4>Selectable dates</h4>
                 <p>
-                  Use <code>enabled_dates</code> and <code>disabled_dates</code>{" "}
-                  to limit <code>st.date_input</code> to the dates you allow,
-                  and <code>quick_select_options</code> to add your own presets.
+                  Use <code>enabled_dates</code> to allow specific dates or{" "}
+                  <code>disabled_dates</code> to block specific dates. Add your
+                  own presets with <code>quick_select_options</code>.
                 </p>
               </RefCard>
               <RefCard
