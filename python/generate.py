@@ -24,6 +24,7 @@ from numpydoc.docscrape import NumpyDocString
 from streamlit.components.v2.bidi_component import BidiComponentResult
 from streamlit.components.v2.types import ComponentRenderer
 from streamlit.elements.lib.mutable_status_container import StatusContainer
+from streamlit.elements.lib.card_container import CardContainer
 from streamlit.elements.lib.grid_container import GridContainer
 from streamlit.testing.v1.app_test import AppTest
 from streamlit.runtime.caching.cache_utils import CachedFunc
@@ -76,6 +77,11 @@ def strip_code_prompts(rst_string):
 def get_github_source(func):
     """Returns a link to the source code on GitHub for a given command."""
     repo_prefix = f"https://github.com/streamlit/streamlit/blob/{VERSION}/lib/"
+
+    if isinstance(func, property) and func.fget is not None:
+        # For properties wrapped by a decorator (e.g. @property with
+        # @gather_metrics), link to the original getter instead of the wrapper.
+        func = func.fget
 
     if hasattr(func, "__dict__"):
         # For Streamlit commands (e.g. st.spinner) wrapped by decorator
@@ -646,6 +652,7 @@ def get_streamlit_docstring_dict():
         componentsv2: ["streamlit.components.v2", "st.components.v2"],
         StatusContainer: ["StatusContainer", "StatusContainer", ["update"]], # Only store docstring for StatusContainer.update
         GridContainer: ["GridContainer", "GridContainer", ["cell"]], # Only store docstring for GridContainer.cell
+        CardContainer: ["CardContainer", "CardContainer", ["header_extras"]], # Only store docstring for CardContainer.header_extras
         streamlit.testing.v1: ["streamlit.testing.v1", "st.testing.v1"],
         AppTest: ["AppTest", "AppTest"],
         element_tree: [

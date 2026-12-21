@@ -32,16 +32,16 @@ Native Streamlit commands follow your app's theme, support light and dark mode, 
 
 Many popular community components now have native equivalents. Community components aren't maintained by Streamlit and can break when you upgrade Streamlit, so prefer the native command when it covers your needs:
 
-| Instead of                  | Use                                                                                                                                                                                            |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `streamlit-autorefresh`     | [`@st.fragment(run_every=...)`](/develop/api-reference/execution-flow/st.fragment) on the section that should refresh                                                                          |
-| `streamlit-aggrid`          | [`st.dataframe`](/develop/api-reference/data/st.dataframe) with `column_config`, or [`st.data_editor`](/develop/api-reference/data/st.data_editor) for editing                                 |
-| `streamlit-folium`          | [`st.map`](/develop/api-reference/charts/st.map) for points, or [`st.pydeck_chart`](/develop/api-reference/charts/st.pydeck_chart) for layered maps                                            |
-| `streamlit-option-menu`     | [`st.navigation`](/develop/api-reference/navigation/st.navigation) to switch pages, or [`st.segmented_control`](/develop/api-reference/widgets/st.segmented_control) to switch views on a page |
-| `streamlit-echarts`         | [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart)                                                                                                                           |
-| `streamlit-keyup`           | [`st.text_input(..., live=True)`](/develop/api-reference/widgets/st.text_input)                                                                                                                |
-| Cookie managers for sign-in | [`st.login`](/develop/api-reference/user/st.login) and [`st.user`](/develop/api-reference/user/st.user)                                                                                        |
-| Hand-built pagination       | [`st.pagination`](/develop/api-reference/widgets/st.pagination)                                                                                                                                |
+| Instead of                  | Use                                                                                                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `streamlit-autorefresh`     | [`@st.fragment(run_every=...)`](/develop/api-reference/execution-flow/st.fragment) on the section that should refresh, or [`st.set_page_config(run_every=...)`](/develop/api-reference/configuration/st.set_page_config) to refresh the whole page |
+| `streamlit-aggrid`          | [`st.dataframe`](/develop/api-reference/data/st.dataframe) with `column_config`, or [`st.data_editor`](/develop/api-reference/data/st.data_editor) for editing                                                                                     |
+| `streamlit-folium`          | [`st.map`](/develop/api-reference/charts/st.map) for points, or [`st.pydeck_chart`](/develop/api-reference/charts/st.pydeck_chart) for layered maps                                                                                                |
+| `streamlit-option-menu`     | [`st.navigation`](/develop/api-reference/navigation/st.navigation) to switch pages, or [`st.segmented_control`](/develop/api-reference/widgets/st.segmented_control) to switch views on a page                                                     |
+| `streamlit-echarts`         | [`st.echarts_chart`](/develop/api-reference/charts/st.echarts_chart)                                                                                                                                                                               |
+| `streamlit-keyup`           | [`st.text_input(..., live=True)`](/develop/api-reference/widgets/st.text_input)                                                                                                                                                                    |
+| Cookie managers for sign-in | [`st.login`](/develop/api-reference/user/st.login) and [`st.user`](/develop/api-reference/user/st.user)                                                                                                                                            |
+| Hand-built pagination       | [`st.pagination`](/develop/api-reference/widgets/st.pagination)                                                                                                                                                                                    |
 
 For multi-dimensional pivot tables, subtotals, and hierarchical row grouping, use the official [`streamlit-pivot`](https://github.com/streamlit/streamlit-pivot-table) package from the Streamlit team (see [Build interactive pivot tables with `streamlit-pivot`](/develop/tutorials/elements/interactive-pivot-tables)). A community component is still the right choice for other specialized behavior Streamlit doesn't provide, like per-column filter menus or JavaScript callbacks in ECharts options. Before adopting one, check that it's actively maintained and compatible with your Streamlit version.
 
@@ -116,7 +116,7 @@ Small details in your copy make your app feel polished and accessible.
       st.button("Search")
   ```
 
-- **Use borders for grouping.** Use `border=True` on `st.container` or `st.metric` to draw a card. On `st.columns` and `st.grid`, `border=True` draws a border around each cell. Forms have a border by default.
+- **Use borders for grouping.** Use `st.card` for a titled panel with a header, or `border=True` on `st.container` or `st.metric` to draw a simple card. On `st.columns` and `st.grid`, `border=True` draws a border around each cell. Forms have a border by default.
 - **Use a wide layout for dashboards.** Call `st.set_page_config(layout="wide")` when your app shows a lot of data side by side.
 
 For more information, see [Using layouts and containers](/develop/concepts/design/layouts-and-containers).

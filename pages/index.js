@@ -200,6 +200,29 @@ export default function Home({ window, menu }) {
             <TileContainer>
               <RefCard
                 size="third"
+                href="/develop/api-reference/layout/st.card?utm_source=streamlit"
+              >
+                <i className="material-icons-sharp">dashboard_customize</i>
+                <h4>Cards for dashboards</h4>
+                <p>
+                  Use <code>st.card</code> for a titled panel with a header,
+                  optional header controls, and a body that holds any elements.
+                </p>
+              </RefCard>
+              <RefCard
+                size="third"
+                href="/develop/api-reference/widgets/st.date_input?utm_source=streamlit"
+              >
+                <i className="material-icons-sharp">event_available</i>
+                <h4>Selectable dates</h4>
+                <p>
+                  Use <code>enabled_dates</code> to allow specific dates or{" "}
+                  <code>disabled_dates</code> to block specific dates. Add your
+                  own presets with <code>quick_select_options</code>.
+                </p>
+              </RefCard>
+              <RefCard
+                size="third"
                 href="/develop/api-reference/layout/st.columns?utm_source=streamlit"
               >
                 <i className="material-icons-sharp">view_column</i>
@@ -243,30 +266,6 @@ export default function Home({ window, menu }) {
                   Set <code>position="left"</code> or{" "}
                   <code>position="right"</code> on <code>st.dialog</code> to
                   open it as a full-height side drawer.
-                </p>
-              </RefCard>
-              <RefCard
-                size="third"
-                href="/develop/api-reference/media/st.image?utm_source=streamlit"
-              >
-                <i className="material-icons-sharp">accessibility_new</i>
-                <h4>Alt text for elements</h4>
-                <p>
-                  Use the <code>alt</code> parameter to give images, media,
-                  charts, maps, and dataframes an accessible name for screen
-                  readers.
-                </p>
-              </RefCard>
-              <RefCard
-                size="third"
-                href="/develop/api-reference/charts/st.echarts_chart?utm_source=streamlit"
-              >
-                <i className="material-icons-sharp">insert_chart</i>
-                <h4>ECharts charts</h4>
-                <p>
-                  <code>st.echarts_chart</code> renders Apache ECharts options
-                  with Streamlit theming. Pass a dict, a JSON string, or a{" "}
-                  <code>pyecharts</code> chart.
                 </p>
               </RefCard>
             </TileContainer>

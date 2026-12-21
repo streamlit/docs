@@ -12,7 +12,7 @@ By default, Streamlit renders elements top-to-bottom in the order they appear in
 ## Summary
 
 1. Use `st.sidebar` for persistent controls that stay visible across your app.
-2. Use `st.columns` to place elements side by side, and `st.grid` to lay out repeated tiles that reflow with the available width.
+2. Use `st.columns` to place elements side by side, and `st.grid` to lay out repeated tiles that reflow with the available width. Use `st.card` for a titled panel.
 3. Use `st.tabs`, `st.expander`, and `st.popover` to organize content behind collapsible or overlay containers.
 4. Use `st.container` to group elements and control display order independently from script order.
 5. Use `st.empty` to create a single-element placeholder that can be replaced or cleared.
@@ -156,6 +156,25 @@ grid.metric("Retention", "96%", "-0.4%")
 ```
 
 Use `st.columns` when you know exactly which sections go side by side, and `st.grid` when you have a list of similar items to lay out.
+
+### `st.card`
+
+Use `st.card` for a titled panel, like a dashboard tile. A card has a header with a label, an optional icon, caption, and help tooltip, and a body that can hold any elements. Cards fill the height of their row by default, so cards in the same row line up:
+
+```python
+import streamlit as st
+from numpy.random import default_rng as rng
+
+df = rng(0).standard_normal((30, 1))
+
+left, right = st.columns(2)
+with left.card("Signups", caption="Per day"):
+    st.bar_chart(df)
+with right.card("Churn", caption="Per day"):
+    st.write("Churn is flat this month.")
+```
+
+To add compact controls to the right side of the header, write to `card.header_extras`. Pass `elevated=True` for a card with a drop shadow instead of an outline. To group elements without a title, use `st.container(border=True)` instead.
 
 ## Collapsible and overlay containers
 

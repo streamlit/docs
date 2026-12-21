@@ -36,11 +36,6 @@ computer is properly set up. More specifically, you’ll need:
 
    For this guide, we'll be using `pip`, which comes with Python.
 
-1. **Only on MacOS: Xcode command line tools**
-
-   Download Xcode command line tools using [these instructions](https://mac.install.guide/commandlinetools/4.html)
-   in order to let the package manager install some of Streamlit's dependencies.
-
 1. **A code editor**
 
    Our favorite editor is [VS Code](https://code.visualstudio.com/download), which is also what we use in

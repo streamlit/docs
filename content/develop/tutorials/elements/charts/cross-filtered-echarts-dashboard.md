@@ -222,9 +222,10 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
     # Include the plotted region labels in the key so positional selections reset
     # whenever upstream filters change which bars appear or their order.
     chart_key = f"region_bar_chart_{'_'.join(by_region['region'])}"
-    with chart_col.container(border=True, height="stretch"):
-        st.markdown("**Revenue by region**")
-        st.caption("Click one or more bars to cross-filter the trend and accounts table.")
+    with chart_col.card(
+        "Revenue by region",
+        caption="Click one or more bars to cross-filter the trend and accounts table.",
+    ):
         event = st.echarts_chart(
             {
                 "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
@@ -258,9 +259,8 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
         else base_deals
     )
 
-    with detail_col.container(border=True, height="stretch"):
-        label = ", ".join(selected_regions) if selected_regions else "All filtered regions"
-        st.markdown(f"**Quarterly trend — {label}**")
+    label = ", ".join(selected_regions) if selected_regions else "All filtered regions"
+    with detail_col.card("Quarterly trend", caption=label):
         by_quarter = (
             filtered.groupby("quarter", as_index=False)["revenue"].sum()
         )
@@ -282,8 +282,7 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
             alt=f"Quarterly revenue trend for {label}",
         )
 
-    with st.container(border=True):
-        st.markdown(f"**Accounts ({len(filtered)})**")
+    with st.card(f"Accounts ({len(filtered)})"):
         st.dataframe(
             filtered[["region", "quarter", "account", "segment", "revenue", "deals"]],
             column_config={
@@ -296,8 +295,7 @@ def cross_filtered_section(base_deals: pd.DataFrame) -> None:
 
 cross_filtered_section(deals)
 
-with st.container(border=True):
-    st.markdown("**Pipeline conversion funnel**")
+with st.card("Pipeline conversion funnel"):
     with st.skeleton(height=300):
         funnel_panel(quarter, tuple(regions))
 ```

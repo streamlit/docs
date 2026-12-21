@@ -420,6 +420,8 @@ site_menu:
     url: /develop/api-reference/media/st.video
   - category: Develop / API reference / Layouts and containers
     url: /develop/api-reference/layout
+  - category: Develop / API reference / Layouts and containers / st.card
+    url: /develop/api-reference/layout/st.card
   - category: Develop / API reference / Layouts and containers / st.columns
     url: /develop/api-reference/layout/st.columns
   - category: Develop / API reference / Layouts and containers / st.container

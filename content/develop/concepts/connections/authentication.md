@@ -40,6 +40,8 @@ If a user closes your app without logging out, the identity cookie will expire a
 
 When a user logs out, Streamlit also tries to log them out of your identity provider with [OpenID Connect RP-Initiated Logout](https://openid.net/specs/openid-connect-rpinitiated-1_0.html). If your identity provider's server metadata includes an `end_session_endpoint`, Streamlit redirects the user to that endpoint to end their session with the identity provider. The identity provider then redirects the user back to your app's `redirect_uri`, and Streamlit sends them to the homepage of your app. If your identity provider requires you to register allowed post-logout redirect URLs, register the same URL you use for `redirect_uri`. If the server metadata doesn't include an `end_session_endpoint`, or Streamlit can't load the server metadata, Streamlit only logs the user out of your app.
 
+Some providers expect different logout parameters than Streamlit sends by default. For example, AWS Cognito expects `logout_uri`, and Microsoft Entra shows an account picker unless the request includes a `logout_hint`. To change the query parameters that `st.logout()` sends to the provider's `end_session_endpoint`, set `logout_params` in `secrets.toml`. For details and examples, see [`st.logout()`](/develop/api-reference/user/st.logout).
+
 For example, Google's server metadata doesn't include an `end_session_endpoint`. If you use Google as your identity provider and a user logs in to your app with Google, they will remain logged in to their Google account after they log out of your app with `st.logout()`.
 
 ## Setting up an identity provider
