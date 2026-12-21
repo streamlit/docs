@@ -981,8 +981,6 @@ st.video("https://example.com/myvideo.mp4", format="video/mp4")
 <TileContainer>
 <RefCard href="/develop/api-reference/layout/st.card">
 
-<Image pure alt="screenshot" src="/images/api/card.jpg" />
-
 <h4>Card</h4>
 
 Insert a titled panel container for dashboards.

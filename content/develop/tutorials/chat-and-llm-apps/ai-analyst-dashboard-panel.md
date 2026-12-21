@@ -267,8 +267,7 @@ with st.grid(3, gap="medium"):
     st.metric("Gross margin", f"${total_margin:,.0f}", border=True, height="stretch")
     st.metric("Margin rate", f"{margin_pct:.1f}%", border=True, height="stretch")
 
-with st.container(border=True):
-    st.markdown("**Revenue by product**")
+with st.card("Revenue by product"):
     st.echarts_chart(
         build_product_chart(filtered),
         height=300,

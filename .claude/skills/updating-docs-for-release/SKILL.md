@@ -142,6 +142,8 @@ Tell them the required format:
 
 Place images at `public/images/api/<name>.jpg`.
 
+The image is the thumbnail on the command's tile. Many existing tiles have none, so if the user can't supply one before the PR, omit the `<Image>` line from the tiles rather than shipping a broken image, and add it back later.
+
 ## 5. Example apps
 
 New demo apps can be added both for brand-new commands and for existing commands that gained a parameter (a new example is often added to demonstrate it). So check for newly added `<Cloud name="...">` embeds across all commands, not just new ones.

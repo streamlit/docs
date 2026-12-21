@@ -239,15 +239,13 @@ def refresh_benchmarks() -> None:
     st.rerun("benchmarks")
 
 
-with st.container(border=True):
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.subheader("Channel benchmarks (async)")
-        st.button(
-            "Refresh benchmarks only",
-            icon=":material/refresh:",
-            type="tertiary",
-            on_click=refresh_benchmarks,
-        )
+with st.card("Channel benchmarks (async)") as benchmarks_card:
+    benchmarks_card.header_extras.button(
+        "Refresh benchmarks only",
+        icon=":material/refresh:",
+        type="tertiary",
+        on_click=refresh_benchmarks,
+    )
     benchmark_panel()
 ```
 
@@ -304,7 +302,7 @@ Clicking **Optimize Scenario B** reruns only `scenario_b()`, leaving Scenario A'
 
 Combine three loading primitives where each fits best:
 
-- **`st.skeleton(height=260)`:** Reserving `metrics_slot` and `chart_slot` *before* `optimize_budget` runs keeps the layout fixed and covers the slots with animated skeletons during slow uncached runs, while cached reruns update in place without flashing.
+- **`st.skeleton(height=260)`:** Reserving `metrics_slot` and `chart_slot` _before_ `optimize_budget` runs keeps the layout fixed and covers the slots with animated skeletons during slow uncached runs, while cached reruns update in place without flashing.
 - **`st.status` and `st.progress`:** Shows live progress inside a collapsible status block when a user explicitly kicks off an uncached optimization.
 - **`async def` + `@st.cache_data` + `st.rerun("benchmarks")`:** `@st.cache_data` supports `async def` functions natively (awaited via `asyncio.run(...)`), overlapping concurrent external API calls with `asyncio.gather`. Giving `benchmark_panel` a fragment `key="benchmarks"` lets the outside **Refresh benchmarks only** button call `st.rerun("benchmarks")` in its `on_click` callback to refresh just that panel without rerunning either scenario.
 
