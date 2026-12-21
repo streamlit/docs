@@ -22,7 +22,7 @@ Insert a titled panel container for dashboards.
 
 ```python
 with st.card("Revenue", caption="Last 12 months") as card:
-    card.header_extras.button("Refresh")
+    card.header_extras.button("Refresh", icon=":material/refresh:")
     st.line_chart(df)
 ```
 
