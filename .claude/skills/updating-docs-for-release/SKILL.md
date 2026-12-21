@@ -15,14 +15,17 @@ Derive the previous version from `python/streamlit.json` as the highest semantic
 
 State the target and previous versions before making changes.
 
+**Check PyPI first.** Steps 3 and 6 install `streamlit==x.y.0` from PyPI. A git tag or GitHub release alone is not enough, so confirm `https://pypi.org/pypi/streamlit/x.y.0/json` returns 200 before generating. If the package isn't published yet, do the release notes (step 2) and any work that doesn't need the package, then wait.
+
 ## 1. Branch setup
 
-Pull the latest `main` and create a release branch:
+Branch from the latest `origin/main` (the local `main` is often stale), and **push the branch to `streamlit/docs`, not to a personal fork**. Netlify needs a maintainer to approve deploy previews for fork PRs, which blocked the 1.68 PR (#1643, closed and redone as #1645 from an in-repo branch). The `mayagbarnes` GitHub account only has read access. Push with an account that has write access to `streamlit/docs` (for example `sfc-gh-mbarnes`, via `gh auth switch`).
 
 ```bash
-git checkout main && git pull origin main
-git checkout -b docs/streamlit-x.y-release
+git fetch origin && git checkout -b docs/streamlit-x.y-release origin/main
 ```
+
+Content paths move between releases (for example `quick-references/` became `quick-reference/`). Verify any path in this skill with `ls` before editing.
 
 ## 2. Release notes
 
@@ -57,6 +60,8 @@ _Release date: Month D, YYYY_
 ```
 
 Remove any duplicate bullets from the provided notes before adding them.
+
+If the release notes were not provided, you can generate them from a local `streamlit/streamlit` checkout by following its `generating-changelog` skill (`scripts/changelog_fetch_prs.py` and `scripts/changelog_categorize_prs.py`). That skill requires the user to confirm which items are Highlights before you write the final text. Fold the many small bundled-agent-skill `[docs]` PRs into one bullet, and leave out `[spec]` PRs. Link every `st.*` command to its page using the `slug` in the docs frontmatter (check with `grep -rh "^slug:" content/develop/api-reference`), including pages that are part of this same release.
 
 ## 3. Docstring generation
 
@@ -268,6 +273,7 @@ For each relevant bullet, search for the command, parameter, config key, old wor
 - Extra prose and examples on existing API pages (anything around `<Autofunction>`, not the generated docstring itself)
 - `content/develop/quick-reference/api-cheat-sheet.md`
 - `content/develop/concepts/app-testing/cheat-sheet.md` when the change affects `AppTest` or widget testing
+- `content/develop/api-reference/testing/_index.md` and `st.testing.v1.AppTest.md`: new elements or containers usually add an `at.<name>` property (for example `at.bottom`, `at.echarts_chart`, `at.card`). Check `lib/streamlit/testing/v1/app_test.py` in the release tag for new properties.
 
 Do not edit historical yearly release-note pages.
 
@@ -300,4 +306,8 @@ Keep the newest cards first and remove the oldest or least relevant cards.
 
 ## 10. Commit and push
 
-Make focused commits per logical unit of work (release notes, docstrings, config, API tiles, deprecations/removals, changelog sweep, images, example apps). Push to the branch and open a PR against `main`.
+Make focused commits per logical unit of work (release notes, docstrings, config, API tiles, deprecations/removals, changelog sweep, images, example apps). Push the branch to `streamlit/docs` and open a PR against `main`.
+
+The PR description should list: the target and previous versions; what changed per area (release notes, docstrings, `config.toml`, AppTest, concept pages, homepage cards); new commands, tiles, and images needed; deprecations and removals; which highlights were chosen (and ask reviewers whether to promote or demote others); example apps to deploy after merge (or "none"); and the testing done. Note that the repo's Prettier pre-commit hook may re-indent older release-note bullets.
+
+After the PR merges, the "Build the site, update Algolia's search index, and regenerate the sitemap" workflow opens or updates an `Automated sitemap update` PR (it reuses one long-lived branch). Merge it, and skip the step if the log says the sitemap is unchanged.
