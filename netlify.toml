@@ -14,7 +14,8 @@ for = "/*.md"
 Content-Type = "text/markdown; charset=utf-8"
 X-Robots-Tag = "noindex"
 
-# IMPORTANT: Keep this in sync with next.config.js
+# IMPORTANT: Keep this in sync with next.config.js and with SECURITY_HEADERS in
+# netlify/edge-functions/markdown.mjs
 [[headers]]
 for = "/*"
 [headers.values]
