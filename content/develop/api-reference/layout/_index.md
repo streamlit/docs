@@ -14,6 +14,8 @@ Streamlit provides several options for controlling how different elements are la
 <TileContainer>
 <RefCard href="/develop/api-reference/layout/st.card">
 
+<Image pure alt="screenshot" src="/images/api/card.jpg" />
+
 <h4>Card</h4>
 
 Insert a titled panel container for dashboards.

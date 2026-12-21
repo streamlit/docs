@@ -542184,6 +542184,14 @@
       ],
       "source": "https://github.com/streamlit/streamlit/blob/1.69.0/lib/streamlit/elements/lib/grid_container.py#L60"
     },
+    "CardContainer.header_extras": {
+      "name": "header_extras",
+      "signature": "CardContainer.header_extras",
+      "description": "<p>The right-aligned header slot for compact controls and other extras.</p>\n<p>Returns the same container every time. An empty slot takes no space.\nButton-like widgets written here default to <tt class=\"docutils literal\"><span class=\"pre\">size=&quot;small&quot;</span></tt> when\n<tt class=\"docutils literal\">size</tt> is left unset.</p>\n",
+      "args": [],
+      "returns": [],
+      "source": "https://github.com/streamlit/streamlit/blob/1.69.0/lib/streamlit/runtime/metrics_util.py#L47"
+    },
     "streamlit.testing.v1.AppTest": {
       "name": "AppTest",
       "signature": "st.testing.v1.AppTest(script_path, *, default_timeout, args=None, kwargs=None)",

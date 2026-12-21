@@ -7,4 +7,6 @@ keywords: st.card, card, panel, dashboard, titled container, header, header_extr
 
 <Autofunction function="streamlit.card" />
 
+<Autofunction function="CardContainer.header_extras" />
+
 <GitHubIssuesHint label="feature:st.card" name="st.card" />
