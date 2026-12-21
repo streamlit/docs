@@ -12,6 +12,20 @@ keywords: layouts, containers, columns, grid, expander, sidebar, tabs, popover, 
 Streamlit provides several options for controlling how different elements are laid out on the screen.
 
 <TileContainer>
+<RefCard href="/develop/api-reference/layout/st.card">
+
+<Image pure alt="screenshot" src="/images/api/card.jpg" />
+
+<h4>Card</h4>
+
+Insert a titled panel container for dashboards.
+
+```python
+with st.card("Revenue", caption="Last 12 months"):
+    st.line_chart(df)
+```
+
+</RefCard>
 <RefCard href="/develop/api-reference/layout/st.columns">
 
 <Image pure alt="screenshot" src="/images/api/columns.jpg" />

@@ -130,6 +130,7 @@ assert not at.exception
 A representation of container elements, including:
 
 - `st.bottom`
+- `st.card`
 - `st.chat_message`
 - `st.columns`
 - `st.sidebar`

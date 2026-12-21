@@ -47,6 +47,8 @@ Note that you can also retrieve elements within a specific container in the same
 
 <Autofunction function="AppTest.caption" />
 
+<Autofunction function="AppTest.card" />
+
 <Autofunction function="AppTest.chat_input" />
 
 <Autofunction function="AppTest.chat_message" />
