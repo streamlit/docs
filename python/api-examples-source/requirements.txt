@@ -3,7 +3,7 @@ plotly
 graphviz
 requests
 matplotlib
-numpy<2
+numpy
 scipy
 altair>=5.0.0
 pydeck
