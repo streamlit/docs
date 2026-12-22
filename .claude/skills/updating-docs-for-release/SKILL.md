@@ -184,7 +184,22 @@ After adding all files, present a table to the user:
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------- |
 | `<description>` | [Deploy](https://share.streamlit.io/deploy?repository=streamlit/docs&branch=main&mainModule=python/api-examples-source/<filename>.py&subdomain=<cloud-name>) | [<filename>.py](https://github.com/streamlit/docs/blob/main/python/api-examples-source/<filename>.py) | `<cloud-name>` |
 
-The user will handle deploying the apps to Community Cloud.
+### Test the apps the way Community Cloud runs them
+
+Community Cloud builds each app from `python/api-examples-source/requirements.txt`, not from your local environment. Every embedded app shares that one file. Before the PR merges:
+
+1. Review the file for stale pins (for example `numpy<2`, which broke `st.line_chart` and `st.bar_chart` for 1.69.0 because the latest `pyarrow` needs NumPy 2) and make sure the `streamlit>=` floor is still correct.
+2. Create a clean virtualenv, install `python/api-examples-source/requirements.txt` plus `streamlit==x.y.0`, and run every new or changed example with AppTest from inside `python/api-examples-source/`. Fix any exception before merging.
+
+### Deploy order and verification
+
+The user handles deploying the apps to Community Cloud. Recommend this order:
+
+1. Deploy one app that renders a chart or dataframe first and open it. A bad dependency set breaks every app that uses it, so catch it before deploying the rest.
+2. Deploy the remaining apps.
+3. Open each embed on the live docs page (not just the standalone `*.streamlit.app` URL) and confirm it renders.
+
+If an app errors, reproduce it in the clean virtualenv from step 2 of the previous section before changing anything.
 
 ## 6. Configuration options
 
