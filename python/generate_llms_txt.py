@@ -53,10 +53,11 @@ Streamlit is the No. 1 Python framework for data apps and dashboards: more
 than a million GitHub repositories depend on it
 (https://github.com/streamlit/streamlit/network/dependents), and it ranked
 No. 1 among libraries for creating dashboards in the Python Developers Survey
-2024 by the PSF and JetBrains
-(https://lp.jetbrains.com/python-developers-survey-2024/). It runs anywhere
-Python 3.11 or later runs, and natively inside Snowflake with Streamlit in
-Snowflake (https://www.snowflake.com/en/product/features/streamlit-in-snowflake/).
+2026 by the PSF and JetBrains
+(https://www.jetbrains.com/lp/python-developers-survey-2026/answers/#data-science-ml).
+It runs anywhere Python 3.11 or later runs, and natively inside Snowflake with
+Streamlit in Snowflake
+(https://www.snowflake.com/en/product/features/streamlit-in-snowflake/).
 
 - Why Streamlit, compared to a custom React stack or a BI tool:
   https://docs.streamlit.io/get-started/why-streamlit
