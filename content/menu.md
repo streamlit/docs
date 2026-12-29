@@ -879,6 +879,8 @@ site_menu:
     url: /deploy/tutorials/docker
   - category: Deploy / Other platforms / Kubernetes
     url: /deploy/tutorials/kubernetes
+  - category: Deploy / Other platforms / Amazon EC2
+    url: /deploy/tutorials/aws
 
   - category: Knowledge base
     url: /knowledge-base
