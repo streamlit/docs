@@ -45,4 +45,5 @@ While we work on official Streamlit deployment guides for other hosting provider
 - [Host Streamlit on **21YunBox**](https://www.21yunbox.com/docs/#/deploy-streamlit), by Toby Lei.
 - [Deploy a Streamlit App on **Koyeb**](https://www.koyeb.com/docs/deploy/streamlit), by Justin Ellingwood.
 - [Deploy a Streamlit app on **Pethost**](https://pethost.dev/blog/deploy-streamlit-app/), by Pethost.
+- [Deploy a GPU-backed Streamlit app on **Runcrate**](https://www.runcrate.ai/docs/integrations/streamlit), by Runcrate.
 - [Community-supported deployment wiki](https://discuss.streamlit.io/t/streamlit-deployment-guide-wiki/5099).
