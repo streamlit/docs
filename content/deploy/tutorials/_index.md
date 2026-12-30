@@ -9,6 +9,18 @@ keywords: deployment, tutorials, docker, kubernetes, cloud, platforms, guides, s
 
 This sections contains step-by-step guides on how to deploy Streamlit apps to various cloud platforms and services. Streamlit runs anywhere you can run Python 3.11 or later, as one Python process with no build step. To run apps natively inside Snowflake, next to your data and under Snowflake's access controls, see [Streamlit in Snowflake](/deploy/snowflake) and the [Streamlit in Snowflake product page](https://www.snowflake.com/en/product/features/streamlit-in-snowflake/). To let AI assistants such as Claude and ChatGPT, or coding agents such as Claude Code and Snowflake CoCo, use a deployed app as a tool, see [Agent-accessible apps](/develop/concepts/ai-agents/agent-access).
 
+## Checklist for hosts that assign a port
+
+If your hosting platform assigns a port and runs your start command in a shell, use the provided `PORT` environment variable:
+
+```bash
+streamlit run app.py --server.address 0.0.0.0 --server.port "$PORT" --server.headless true
+```
+
+- Configure the HTTP health check to use `/_stcore/health` on the same port.
+- Test a widget interaction through the public URL. A successful HTTP health check does not confirm that the proxy forwards WebSocket connections.
+- When testing whether a host idles or sleeps your app, close all browser tabs first. On some hosts, an open browser session can keep the app active.
+
 We have deployment guides for:
 
 <DataSourcesContainer>
