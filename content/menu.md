@@ -879,6 +879,8 @@ site_menu:
     url: /deploy/tutorials/docker
   - category: Deploy / Other platforms / Kubernetes
     url: /deploy/tutorials/kubernetes
+  - category: Deploy / Other platforms / Azure App Service
+    url: /deploy/tutorials/azure
 
   - category: Knowledge base
     url: /knowledge-base

@@ -39,6 +39,7 @@ We have deployment guides for:
 
 While we work on official Streamlit deployment guides for other hosting providers, here are some user-submitted tutorials for different cloud services:
 
+- [Deploy Streamlit on **Azure App Service**](/deploy/tutorials/azure).
 - [Deploy Streamlit on **Google Cloud Run**](https://cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-python-streamlit-service) (official Google Cloud tutorial).
 - [Host Streamlit on **Heroku**](https://towardsdatascience.com/quickly-build-and-deploy-an-application-with-streamlit-988ca08c7e83), by Maarten Grootendorst.
 - [Deploy Streamlit on **Ploomber Cloud**](https://docs.cloud.ploomber.io/en/latest/apps/streamlit.html), by Ido Michael.
